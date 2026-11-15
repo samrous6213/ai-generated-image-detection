@@ -1,7 +1,7 @@
 # Méthodologie du projet
 
 > Document produit par la Personne A (Data & Protocole), avec relecture de B et C.
-> Dernière mise à jour : 14-11-2026
+> Dernière mise à jour : 15-11-2026
 
 ## 1. Principes directeurs
 - Séparation stricte des données par source (générateur), jamais par image individuelle.
