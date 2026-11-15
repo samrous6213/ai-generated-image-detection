@@ -19,13 +19,13 @@
 
 ### 3.1 Uniformisation du format
 - Toutes les images (réelles et synthétiques) seront converties dans le **même format** avant entraînement.
-- Format retenu : [À COMPLÉTER PHASE 3 — PNG ou JPEG, à décider avec B].
-- Justification : éviter que le modèle apprenne le format au lieu de la génération.
+- Format retenu : **PNG**.
+- Justification : éviter que le modèle apprenne le format au lieu de la génération. PNG est sans perte, contrairement à JPEG qui introduit une compression susceptible de détruire les artefacts de génération (cf. biais documenté dans la littérature, section 2.1 de `literature_review.md`).
 
 ### 3.2 Uniformisation de la résolution
 - Toutes les images seront redimensionnées à la **même résolution** avant entraînement.
-- Résolution retenue : [À COMPLÉTER PHASE 3 — ex. 224×224 pour ResNet-18].
-- Justification : éviter que le modèle apprenne la taille au lieu de la génération.
+- Résolution retenue : **224×224**.
+- Justification : éviter que le modèle apprenne la taille au lieu de la génération. 224×224 est la résolution d'entrée standard de ResNet-18 préentraîné sur ImageNet.
 
 ### 3.3 Absence de transformation différenciée
 - Les transformations (augmentation, normalisation) sont **identiques** pour les images réelles et synthétiques.
@@ -34,10 +34,11 @@
 ## 4. Protocole de séparation des données
 
 ### 4.1 Choix des générateurs
-- Générateur A (entraînement) : [À COMPLÉTER PHASE 3]
-- Générateur B (entraînement) : [À COMPLÉTER PHASE 3]
-- Générateur C (test OOD) : [À COMPLÉTER PHASE 3]
-- Critère de choix de C : différent architecturalement de A et B, jamais utilisé pour le choix des hyperparamètres.
+- Générateur A (entraînement) : **Stable Diffusion v1.4** (diffusion)
+- Générateur B (entraînement) : **BigGAN** (GAN)
+- Générateur C (test OOD) : **GLIDE** (diffusion, OpenAI)
+- Critère de choix de C : différent de A par son architecture, son entraînement et ses données, jamais utilisé pour le choix des hyperparamètres. GLIDE est retenu plutôt que Midjourney car il est disponible dans GenImage et plus accessible, tandis que les images de Midjourney sont commerciales et soumises à une licence plus restrictive.
+- Justification : A et B couvrent deux familles de génération (diffusion et GAN). C est une diffusion d'un autre laboratoire (OpenAI), ce qui teste la généralisation à un générateur inconnu et architecturalement distinct.
 
 ### 4.2 Répartition des ensembles
 | Ensemble | Sources | Rôle |
@@ -86,7 +87,7 @@
 | `data/protocol` | Travail de la Personne A (datasets, splits, protocole) | A |
 | `model/training` | Travail de la Personne B (modèles, entraînement) | B |
 | `eval/app` | Travail de la Personne C (évaluation, robustesse, Streamlit) | C |
-| `docs/` | Documentation transversale (rapport, littérature) | Tous |
+| `report/` | Rédaction finale du rapport (créée en semaine 7) | Tous |
 
 **Règles** :
 - Une branche = **un objectif clair** (ex. `data/exploration-cifake`, pas `data/stuff`).
