@@ -1,0 +1,281 @@
+# Méthodologie du projet
+
+> Document produit par la Personne A (Data & Protocole), avec relecture de B et C.
+> Dernière mise à jour : 14-11-2026
+
+## 1. Principes directeurs
+- Séparation stricte des données par source (générateur), jamais par image individuelle.
+- Contrôle des biais connus (compression, taille, format) avant tout entraînement.
+- Le générateur C (test OOD) n'est jamais consulté avant l'évaluation finale.
+- Le seuil de décision est choisi sur la validation uniquement.
+- Toute expérience doit être reproductible par un autre membre de l'équipe.
+
+## 2. Datasets retenus
+- **CIFAKE** : prototype uniquement (validation du pipeline).
+- **GenImage** : expérience principale (séparation par générateur).
+- **DeepShield** : extension facultative, non nécessaire au protocole principal.
+
+## 3. Contrôle des biais (règles imposées par A)
+
+### 3.1 Uniformisation du format
+- Toutes les images (réelles et synthétiques) seront converties dans le **même format** avant entraînement.
+- Format retenu : [À COMPLÉTER PHASE 3 — PNG ou JPEG, à décider avec B].
+- Justification : éviter que le modèle apprenne le format au lieu de la génération.
+
+### 3.2 Uniformisation de la résolution
+- Toutes les images seront redimensionnées à la **même résolution** avant entraînement.
+- Résolution retenue : [À COMPLÉTER PHASE 3 — ex. 224×224 pour ResNet-18].
+- Justification : éviter que le modèle apprenne la taille au lieu de la génération.
+
+### 3.3 Absence de transformation différenciée
+- Les transformations (augmentation, normalisation) sont **identiques** pour les images réelles et synthétiques.
+- Justification : éviter que le modèle apprenne la transformation au lieu de l'origine.
+
+## 4. Protocole de séparation des données
+
+### 4.1 Choix des générateurs
+- Générateur A (entraînement) : [À COMPLÉTER PHASE 3]
+- Générateur B (entraînement) : [À COMPLÉTER PHASE 3]
+- Générateur C (test OOD) : [À COMPLÉTER PHASE 3]
+- Critère de choix de C : différent architecturalement de A et B, jamais utilisé pour le choix des hyperparamètres.
+
+### 4.2 Répartition des ensembles
+| Ensemble | Sources | Rôle |
+|----------|---------|------|
+| Entraînement | Réelles + générateurs A et B | Apprendre les paramètres |
+| Validation | Réelles + A et B (images distinctes) | Choisir hyperparamètres et seuil |
+| Test standard | Réelles + A et B (images distinctes) | Mesurer les performances habituelles |
+| Test OOD | Réelles + générateur C uniquement | Mesurer la généralisation |
+| Test robustesse | Copies transformées de test standard et test OOD | Mesurer la sensibilité aux transformations |
+
+### 4.3 Règles anti-fuite
+- Une image et toutes ses variantes (doublons, recadrages, transformations) partagent le même `original_id` et restent dans le même split.
+- Aucun `original_id` n'apparaît dans deux splits.
+- Aucun générateur C dans `train` ou `val`.
+- Les classes sont équilibrées dans chaque split (ratio ~50/50).
+
+## 5. Protocole OOD (Phase 6)
+
+[À COMPLÉTER PHASE 6 — sera rédigé dans un document séparé `docs/ood_protocol.md`]
+
+## 6. Tests de robustesse (Phase 7)
+
+[À COMPLÉTER PHASE 7 — transformations exactes et paramètres]
+
+## 7. Reproductibilité
+
+- Seeds fixées dans `src/utils/reproducibility.py`.
+- Chaque expérience est documentée dans `results/tables/hyperparameters.csv`.
+- Les checkpoints sont sauvegardés dans `models/` avec un nom explicite.
+- Les résultats sont reproductibles par un autre membre de l'équipe.
+
+## 8. Convention Git et gestion des versions
+
+### 8.1 Principes généraux
+- Le dépôt est **public** (ou privé avec accès aux 3 membres + professeur).
+- La branche `main` contient **uniquement du code fonctionnel et validé**.
+- Chaque membre travaille sur une **branche dédiée** à son rôle.
+- Toute modification passe par une **Pull Request (PR)** relue par un autre membre avant merge sur `main`.
+- Les **données brutes** (`data/raw/`), les **poids de modèles** (`models/*.pth`) et les **checkpoints** ne sont **jamais** commités (voir `.gitignore`).
+
+### 8.2 Branches
+
+| Branche | Rôle | Propriétaire principal |
+|---------|------|------------------------|
+| `main` | Version stable, code validé | Tous (via PR) |
+| `data/protocol` | Travail de la Personne A (datasets, splits, protocole) | A |
+| `model/training` | Travail de la Personne B (modèles, entraînement) | B |
+| `eval/app` | Travail de la Personne C (évaluation, robustesse, Streamlit) | C |
+| `docs/` | Documentation transversale (rapport, littérature) | Tous |
+
+**Règles** :
+- Une branche = **un objectif clair** (ex. `data/exploration-cifake`, pas `data/stuff`).
+- Une branche ne vit pas plus de **2 semaines** : si elle traîne, la découper.
+- Après merge, la branche est **supprimée** (locale et distante).
+- Ne jamais travailler directement sur `main`.
+
+### 8.3 Convention de nommage des commits
+
+Format imposé (inspiré de **Conventional Commits**) :
+
+```text
+<type>(<scope>): <description courte à l'impératif>
+```
+**Types autorisés** :
+
+| Type | Usage | Exemple |
+|------|-------|---------|
+| `feat` | Nouvelle fonctionnalité | `feat(dataset): add CIFAKE loader` |
+| `fix` | Correction de bug | `fix(split): correct original_id grouping` |
+| `docs` | Documentation uniquement | `docs(literature): add GenImage biases` |
+| `data` | Ajout/modification de données ou CSV | `data(metadata): generate CIFAKE metadata.csv` |
+| `exp` | Expérience (entraînement, évaluation) | `exp(baseline): train ResNet-18 10 epochs` |
+| `refactor` | Réorganisation sans changement de comportement | `refactor(eval): move metrics to src/evaluation` |
+| `test` | Ajout/modification de tests | `test(split): add anti-leak audit test` |
+| `chore` | Tâche annexe (config, dépendances) | `chore(deps): add torchvision to requirements` |
+| `style` | Formatage (pas de changement de logique) | `style: apply black formatting` |
+
+**Scopes recommandés** (entre parenthèses) :
+- `dataset`, `split`, `metadata`, `preprocessing` (A)
+- `model`, `train`, `baseline`, `ood` (B)
+- `eval`, `metrics`, `robustness`, `app`, `streamlit` (C)
+- `docs`, `literature`, `methodology`, `limitations` (tous)
+- `deps`, `config`, `ci` (transversal)
+
+**Règles de rédaction** :
+- Description **à l'impératif présent** (« add », pas « added » ni « adds »).
+- **Pas de point final**.
+- **Maximum 72 caractères** pour la première ligne.
+- En anglais (cohérence avec le code et les bibliothèques).
+- Si le commit nécessite une explication, ajouter un **corps** après une ligne vide :
+
+```text
+
+feat(split): add anti-leak audit for OOD generator
+
+The audit script checks that:
+
+- no original_id appears in two splits
+- generator C only appears in test_ood
+- class balance is respected in each split
+
+```
+**Exemples valides** :
+
+```text 
+
+docs(literature): add dataset licenses section
+data(metadata): generate CIFAKE metadata.csv
+exp(baseline): train ResNet-18 with frozen backbone
+fix(metrics): correct F1-score for imbalanced batches
+test(split): verify no leakage between train and val
+chore(deps): pin torch to 2.2.0 for MPS compatibility
+```
+**Exemples invalides** :
+
+```text 
+
+update stuff # pas de type, pas de scope, vague
+Added new file. # passé, point final, pas de type
+fix: bug # description trop vague
+FEAT(DATASET): ADD LOADER # majuscules interdites
+
+```
+### 8.4 Messages de Pull Request
+
+Format du titre de PR (identique aux commits) :
+
+```
+
+<type>(<scope>): <résumé de la PR>
+
+```
+Le corps de la PR doit contenir :
+1. **Contexte** : pourquoi cette PR existe.
+2. **Changements** : liste des modifications.
+3. **Tests effectués** : comment tu as vérifié que ça marche.
+4. **Points d'attention pour le relecteur** : ce sur quoi il doit se concentrer.
+5. **Références** : issues liées, notebooks concernés, phases du plan.
+
+**Exemple** :
+```markdown
+## Contexte
+Phase 3 : construction du split train/val/test par générateur.
+
+## Changements
+- Ajout de `src/data/split.py`
+- Ajout de `src/data/audit_split.py`
+- Génération de `data/processed/splits.csv`
+- Mise à jour de `docs/methodology.md` (section 4)
+
+## Tests effectués
+- [x] `audit_split.py` ne détecte aucune fuite
+- [x] Générateur C absent de train et val
+- [x] Ratio 50/50 respecté dans chaque split
+- [x] Relecture croisée par C
+
+## Points d'attention
+Vérifier que `original_id` est bien propagé aux images transformées.
+
+## Références
+Phase 3 du plan, section 5.4 et 5.5.
+```
+
+### 8.5 Règles de merge
+
+- **Squash and merge** pour garder un historique linéaire sur `main`.
+- **Rebase** la branche sur `main` avant d'ouvrir la PR (pas de merge commit inutile).
+- **1 approbation minimum** avant merge (2 pour les phases critiques : Phase 3 split, Phase 6 OOD, Phase 8 résultats).
+- **Pas de merge le vendredi soir** : si quelque chose casse, personne ne debug jusqu'à lundi.
+- Après merge : **supprimer la branche** et **mettre à jour le `CHANGELOG.md`**.
+
+### 8.6 Fichiers à ne jamais commiter
+
+- `data/raw/` et `data/processed/` (sauf `.gitkeep` et `README.md`).
+- `models/*.pth`, `*.pt`, `*.ckpt`.
+- `results/figures/*.png` volumineux (préférer les régénérer via scripts).
+- Environnements virtuels (`venv/`, `.venv/`).
+- Fichiers macOS (`.DS_Store`).
+- Notebooks avec outputs volumineux (nettoyer avant commit : `jupyter nbconvert --clear-output`).
+
+### 8.7 Commandes Git utiles (mémo équipe)
+```bash
+# Cloner le dépôt
+git clone https://github.com/<org>/ai-generated-image-detection.git
+cd ai-generated-image-detection
+
+# Créer sa branche (une seule fois par objectif)
+git checkout -b data/exploration-cifake
+
+# Vérifier l'état avant de commiter
+git status
+git diff
+
+# Ajouter des fichiers précis (pas de git add . aveugle)
+git add src/data/split.py src/data/audit_split.py docs/methodology.md
+
+# Commit avec convention
+git commit -m "data(split): add source-based train/val/test split"
+
+# Pousser la branche
+git push -u origin data/exploration-cifake
+
+# Se mettre à jour avec main (avant PR)
+git fetch origin
+git rebase origin/main
+
+# Nettoyer les notebooks avant commit
+jupyter nbconvert --clear-output --inplace notebooks/*.ipynb
+
+# Voir l'historique lisible
+git log --oneline --graph --decorate -20
+
+# Annuler un fichier ajouté par erreur (avant commit)
+git restore --staged fichier.py
+
+# Annuler les modifications locales d'un fichier (attention)
+git restore fichier.py
+```
+
+### 8.8 Synchronisation hebdomadaire
+Chaque **samedi** :
+
+1. Chaque membre merge ses PR en attente.
+2. Mise à jour de `CHANGELOG.md` (section « Semaine N »).
+3. Tag éventuel : `git tag -a v0.N -m "Fin semaine N"`.
+4. Message dans le canal d'équipe : « Semaine N clôturée, branche main à jour. »
+
+### 8.9 Que faire en cas de conflit
+
+1. **Ne pas paniquer** : un conflit est normal.
+2. `git fetch origin && git rebase origin/main` sur sa branche.
+3. Résoudre les conflits **fichier par fichier**, pas en masse.
+4. Tester **après** résolution (le code doit toujours tourner).
+5. `git rebase --continue` puis `git push --force-with-lease` (jamais `--force` seul).
+6. Si c'est trop complexe : **demander de l'aide** à un autre membre avant de tout casser.
+
+### 8.10 Règle d'or
+
+> **Un commit = une idée. Une PR = un objectif. Une branche = un rôle.**
+> Si tu hésites sur le nom d'un commit, c'est que tu fais trop de choses à la fois : découpe.
+
