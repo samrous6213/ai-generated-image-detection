@@ -1,7 +1,8 @@
 #Données (jamais versionnées)
 data/raw/
-data/processed/
 !data/README.md
+!data/processed/metadata.csv
+!data/processed/splits.csv
 
 #Modèles (checkpoints volumineux)
 models/.pth
