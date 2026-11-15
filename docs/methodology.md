@@ -19,12 +19,12 @@
 
 ### 3.1 Uniformisation du format
 - Toutes les images (réelles et synthétiques) seront converties dans le **même format** avant entraînement.
-- Format retenu : [À COMPLÉTER PHASE 3 — PNG ou JPEG, à décider avec B].
+- Format retenu : **JPEG**.
 - Justification : éviter que le modèle apprenne le format au lieu de la génération.
 
 ### 3.2 Uniformisation de la résolution
 - Toutes les images seront redimensionnées à la **même résolution** avant entraînement.
-- Résolution retenue : [À COMPLÉTER PHASE 3 — ex. 224×224 pour ResNet-18].
+- Résolution retenue : **224×224**.
 - Justification : éviter que le modèle apprenne la taille au lieu de la génération.
 
 ### 3.3 Absence de transformation différenciée
@@ -34,9 +34,9 @@
 ## 4. Protocole de séparation des données
 
 ### 4.1 Choix des générateurs
-- Générateur A (entraînement) : [À COMPLÉTER PHASE 3]
-- Générateur B (entraînement) : [À COMPLÉTER PHASE 3]
-- Générateur C (test OOD) : [À COMPLÉTER PHASE 3]
+- Générateur A (entraînement) : **Stable Diffusion v1.4**
+- Générateur B (entraînement) : **BigGAN**
+- Générateur C (test OOD) : **Midjourney / GLIDE**
 - Critère de choix de C : différent architecturalement de A et B, jamais utilisé pour le choix des hyperparamètres.
 
 ### 4.2 Répartition des ensembles
