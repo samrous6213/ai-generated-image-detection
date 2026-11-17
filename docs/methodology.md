@@ -1,7 +1,7 @@
 # Méthodologie du projet
 
 > Document produit par la Personne A (Data & Protocole), avec relecture de B et C.
-> Dernière mise à jour : 15-11-2026
+> Dernière mise à jour : 17-11-2026
 
 ## 1. Principes directeurs
 - Séparation stricte des données par source (générateur), jamais par image individuelle.
@@ -20,6 +20,7 @@
 ### 3.1 Uniformisation du format
 - Toutes les images (réelles et synthétiques) seront converties dans le **même format** avant entraînement.
 - Format retenu : **PNG**.
+- **Source CIFAKE** : les images CIFAKE sont nativement en **JPEG 32×32** (format de stockage du dataset). Le pipeline les **convertit en PNG 224×224** avant entraînement. Cette conversion est sans perte pour le redimensionnement (interpolation), mais le JPEG source introduit déjà une compression avec perte dans les images originales. Ce biais est **documenté** et **contrôlé** : il est identique pour les deux classes (réelles et synthétiques), donc il ne peut pas être exploité par le modèle pour distinguer réel/faux.
 - Justification : éviter que le modèle apprenne le format au lieu de la génération. PNG est sans perte, contrairement à JPEG qui introduit une compression susceptible de détruire les artefacts de génération (cf. biais documenté dans la littérature, section 2.1 de `literature_review.md`).
 
 ### 3.2 Uniformisation de la résolution

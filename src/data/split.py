@@ -93,7 +93,7 @@ def check_invariants(splits_df: pd.DataFrame) -> None:
         ratio = sub["label"].mean()
         if not (0.4 <= ratio <= 0.6):
             raise ValueError(
-                f"Split '{split_name}' déséquilibré : ratio label=1 → {ratio:.2f} "
+                f"Split '{split_name}' déséquilibré : ratio label=1 -> {ratio:.2f} "
                 "(attendu entre 0.4 et 0.6)."
             )
 
@@ -115,7 +115,7 @@ def check_invariants(splits_df: pd.DataFrame) -> None:
 def main() -> None:
     print("Chargement de metadata.csv...")
     df = load_metadata(METADATA_PATH)
-    print(f"  → {len(df)} images chargées.")
+    print(f"  -> {len(df)} images chargées.")
 
     print("Génération du split...")
     splits_df = make_splits(df)

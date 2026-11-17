@@ -61,7 +61,7 @@ def audit(df: pd.DataFrame) -> list[str]:
         ratio = sub["label"].mean()
         if not (CLASS_RATIO_MIN <= ratio <= CLASS_RATIO_MAX):
             errors.append(
-                f"Split '{split_name}' déséquilibré : ratio label=1 → {ratio:.2f} "
+                f"Split '{split_name}' déséquilibré : ratio label=1 -> {ratio:.2f} "
                 f"(attendu {CLASS_RATIO_MIN}–{CLASS_RATIO_MAX})."
             )
 
@@ -93,7 +93,7 @@ def audit(df: pd.DataFrame) -> list[str]:
 def main() -> None:
     print(f"Chargement de {SPLITS_PATH}...")
     df = load_splits(SPLITS_PATH)
-    print(f"  → {len(df)} lignes.\n")
+    print(f"  -> {len(df)} lignes.\n")
 
     print("Répartition par split :")
     print(df["split"].value_counts().to_string())
