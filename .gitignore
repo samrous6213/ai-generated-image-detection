@@ -5,18 +5,18 @@ data/raw/
 !data/processed/splits.csv
 
 #Modèles (checkpoints volumineux)
-models/.pth
-models/.pt
+models/*.pth
+models/*.pt
 models/*.ckpt
 !models/.gitkeep
 
 #Résultats volumineux
-results/figures/.png
-results/figures/.pdf
+results/figures/*.png
+results/figures/*.pdf
 !results/figures/.gitkeep
 
 #Python
-pycache/
+__pycache__/
 *.py[cod]
 *$py.class
 *.so
@@ -28,6 +28,7 @@ env/
 #Jupyter
 .ipynb_checkpoints/
 *.ipynb_checkpoints
+*.ipynb_checkpoints/
 
 #macOS
 .DS_Store
