@@ -18,8 +18,8 @@ from sklearn.model_selection import train_test_split
 # Configuration
 # ---------------------------------------------------------------------------
 PROCESSED_DIR = Path("data/processed")
-METADATA_PATH = PROCESSED_DIR / "metadata.csv"
-SPLITS_PATH = PROCESSED_DIR / "splits.csv"
+METADATA_PATH = PROCESSED_DIR / "cifake_metadata.csv"
+SPLITS_PATH = PROCESSED_DIR / "cifake_splits.csv"
 
 RANDOM_SEED = 42
 TRAIN_RATIO = 0.70
