@@ -11,7 +11,7 @@ models/*.ckpt
 !models/.gitkeep
 
 #Résultats volumineux
-results/figures/*.png
+#results/figures/*.png
 results/figures/*.pdf
 !results/figures/.gitkeep
 
