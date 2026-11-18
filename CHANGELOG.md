@@ -1,11 +1,17 @@
 # Changelog
 
 Toutes les modifications notables du projet sont documentées ici.
+## [etape 3] — 2026-11-18
 
-## [Semaine 2] — 2026-11-16
-## [Etape 3] — 2026-11-18
+### Ajouté (B — modèles)
+- `docs/state_of_the_art_models.md` : état de l'art des modèles
+- `src/data/dataset.py` : dataset loader
+- `src/data/preprocessing.py` : preprocessing
+- `src/models/resnet.py` : ResNet-18
+- `src/models/train.py` : training loop
+- `train_baseline.py` : baseline script
 
-### Ajouté
+### Ajouté (A — données)
 - `data/processed/genimage_metadata.csv` : métadonnées des 60 000 images GenImage
 - `data/processed/genimage_splits.csv` : split avec `test_ood` (GLIDE réservé)
 - `src/data/genimage_split.py` : génération du split OOD
@@ -22,7 +28,6 @@ Toutes les modifications notables du projet sont documentées ici.
 
 ### Vérifié
 - Split GenImage : aucun `glide` dans train/val/test_std, ratio 50/50, pas de fuite
-- Audit croisé validé par C
 
 ## [Etape 2] — 2026-11-16
 
@@ -42,7 +47,6 @@ Toutes les modifications notables du projet sont documentées ici.
 - `audit_split.py` : aucune fuite d'`original_id`, classes équilibrées, chemins cohérents
 - Relecture du split par C (audit croisé)
 
-## [Semaine 1] — 2026-11-15
 ## [Etape 1] — 2026-11-15
 
 ### Ajouté
