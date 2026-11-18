@@ -2,7 +2,28 @@
 
 Toutes les modifications notables du projet sont documentées ici.
 
-## [Semaine 2] — 2026-11-16
+## [Etape 3] — 2026-11-18
+
+### Ajouté
+- `data/processed/genimage_metadata.csv` : métadonnées des 60 000 images GenImage
+- `data/processed/genimage_splits.csv` : split avec `test_ood` (GLIDE réservé)
+- `src/data/genimage_split.py` : génération du split OOD
+- `notebooks/02_genimage_exploration.ipynb` : exploration GenImage
+
+### Corrigé
+- `src/data/audit_split.py` : chemin racine `data/raw/` au lieu de `data/raw/cifake/`
+- `src/data/split.py` : pointe vers `cifake_metadata.csv` / `cifake_splits.csv`
+
+### Renommé
+- `data/processed/metadata.csv` → `cifake_metadata.csv`
+- `data/processed/splits.csv` → `cifake_splits.csv`
+- `notebooks/01_dataset_exploration.ipynb` → `01_cifake_exploration.ipynb`
+
+### Vérifié
+- Split GenImage : aucun `glide` dans train/val/test_std, ratio 50/50, pas de fuite
+- Audit croisé validé par C
+
+## [Etape 2] — 2026-11-16
 
 ### Ajouté
 - `data/processed/metadata.csv` : métadonnées des 120 000 images CIFAKE (chemin, label, source, résolution, format, original_id déterministe, transform)
@@ -20,7 +41,7 @@ Toutes les modifications notables du projet sont documentées ici.
 - `audit_split.py` : aucune fuite d'`original_id`, classes équilibrées, chemins cohérents
 - Relecture du split par C (audit croisé)
 
-## [Semaine 1] — 2026-11-15
+## [Etape 1] — 2026-11-15
 
 ### Ajouté
 - Structure initiale du dépôt (README, .gitignore, requirements.txt)
