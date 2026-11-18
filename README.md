@@ -71,6 +71,11 @@ pip install -r requirements.txt
 
 Les datasets ne sont pas versionnés. Voir `data/README.md` pour les instructions de téléchargement et les licences.
 
+- **CIFAKE** : placer les images dans `data/raw/cifake/` après téléchargement.
+	Structure attendue : `data/raw/cifake/train/REAL/`, `data/raw/cifake/train/FAKE/`,
+	`data/raw/cifake/test/REAL/`, `data/raw/cifake/test/FAKE/`.
+- **GenImage** (à venir) : placer les sous-ensembles dans `data/raw/genimage/`.
+
 ## Statut
 
 Phase 1 — Revue de littérature en cours.
