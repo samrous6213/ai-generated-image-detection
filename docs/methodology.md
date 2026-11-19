@@ -1,7 +1,7 @@
 # Méthodologie du projet
 
 > Document produit par la Personne A (Data & Protocole), avec relecture de B et C.
-> Dernière mise à jour : 14-11-2026
+> Dernière mise à jour : 17-11-2026
 
 ## 1. Principes directeurs
 - Séparation stricte des données par source (générateur), jamais par image individuelle.
@@ -19,12 +19,12 @@
 
 ### 3.1 Uniformisation du format
 - Toutes les images (réelles et synthétiques) seront converties dans le **même format** avant entraînement.
-- Format retenu : **JPEG**.
+- Format retenu : [À COMPLÉTER PHASE 3 — PNG ou JPEG, à décider avec B].
 - Justification : éviter que le modèle apprenne le format au lieu de la génération.
 
 ### 3.2 Uniformisation de la résolution
 - Toutes les images seront redimensionnées à la **même résolution** avant entraînement.
-- Résolution retenue : **224×224**.
+- Résolution retenue : [À COMPLÉTER PHASE 3 — ex. 224×224 pour ResNet-18].
 - Justification : éviter que le modèle apprenne la taille au lieu de la génération.
 
 ### 3.3 Absence de transformation différenciée
@@ -34,9 +34,9 @@
 ## 4. Protocole de séparation des données
 
 ### 4.1 Choix des générateurs
-- Générateur A (entraînement) : **Stable Diffusion v1.4**
-- Générateur B (entraînement) : **BigGAN**
-- Générateur C (test OOD) : **Midjourney / GLIDE**
+- Générateur A (entraînement) : [À COMPLÉTER PHASE 3]
+- Générateur B (entraînement) : [À COMPLÉTER PHASE 3]
+- Générateur C (test OOD) : [À COMPLÉTER PHASE 3]
 - Critère de choix de C : différent architecturalement de A et B, jamais utilisé pour le choix des hyperparamètres.
 
 ### 4.2 Répartition des ensembles
@@ -86,7 +86,7 @@
 | `data/protocol` | Travail de la Personne A (datasets, splits, protocole) | A |
 | `model/training` | Travail de la Personne B (modèles, entraînement) | B |
 | `eval/app` | Travail de la Personne C (évaluation, robustesse, Streamlit) | C |
-| `docs/` | Documentation transversale (rapport, littérature) | Tous |
+| `report/` | Rédaction finale du rapport (créée en semaine 7) | Tous |
 
 **Règles** :
 - Une branche = **un objectif clair** (ex. `data/exploration-cifake`, pas `data/stuff`).
