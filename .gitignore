@@ -3,6 +3,7 @@ data/raw/
 !data/README.md
 !data/processed/metadata.csv
 !data/processed/splits.csv
+data.zip
 
 #Modèles (checkpoints volumineux)
 models/*.pth
