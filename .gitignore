@@ -3,6 +3,7 @@ data/raw/
 !data/README.md
 !data/processed/metadata.csv
 !data/processed/splits.csv
+data.zip
 
 #Modèles (checkpoints volumineux)
 models/*.pth
@@ -11,7 +12,7 @@ models/*.ckpt
 !models/.gitkeep
 
 #Résultats volumineux
-results/figures/*.png
+#results/figures/*.png
 results/figures/*.pdf
 !results/figures/.gitkeep
 
