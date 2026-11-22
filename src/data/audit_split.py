@@ -69,9 +69,10 @@ def audit(df: pd.DataFrame) -> list[str]:
             )
 
     # 4. Cohérence des chemins
-    missing_paths = [
-        fp for fp in df["filepath"] if not (RAW_ROOT / fp).exists()
-    ]
+    missing_paths = []
+    for fp in df["filepath"]:
+        if not (RAW_ROOT / fp).exists():
+            missing_paths.append(fp)
     if missing_paths:
         errors.append(
             f"{len(missing_paths)} filepaths introuvables sur disque "
