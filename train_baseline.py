@@ -6,7 +6,11 @@ from src.data.dataset import AIImageDataset
 from src.data.preprocessing import get_train_transforms, get_eval_transforms
 from src.models.resnet import get_resnet18
 from src.models.train import train_one_epoch, evaluate
+from src.utils.reproductibility import set_seed  # 🚨 NOUVEAU : Import des seeds
 import os
+
+# 🚨 NOUVEAU : On fixe les seeds au tout début pour la reproductibilité
+set_seed(42) 
 
 # Configuration du device (CPU)
 device = torch.device("cpu")
@@ -32,19 +36,25 @@ model = get_resnet18(num_classes=2, freeze_backbone=False).to(device)
 criterion = nn.CrossEntropyLoss()
 # Learning rate remonté à 0.001 pour que le modèle apprenne plus vite
 optimizer = optim.Adam(model.parameters(), lr=0.001) 
-epochs = 3 # 3 époques pour qu'il ait le temps d'apprendre
+epochs = 3 
+
+# 🚨 NOUVEAU : On initialise la meilleure accuracy à 0
+best_val_acc = 0.0
 
 for epoch in range(epochs):
     print(f"\n--- Epoch {epoch+1}/{epochs} ---")
     train_loss, train_acc = train_one_epoch(model, train_loader, criterion, optimizer, device)
     print(f"Train Loss: {train_loss:.4f} | Train Acc: {train_acc:.2f}%")
     
-    # 🚨 Correction ici : on passe 'criterion' et 'device' (4 arguments), pas 'optimizer'
     val_loss, val_acc = evaluate(model, val_loader, criterion, device) 
     print(f"Val Loss: {val_loss:.4f} | Val Acc: {val_acc:.2f}%")
 
-# Sauvegarde du modèle
-if not os.path.exists("models"):
-    os.makedirs("models")
-torch.save(model.state_dict(), "models/resnet18_baseline.pth")
-print("✅ Entraînement terminé et modèle sauvegardé !")
+    # 🚨 NOUVEAU : On sauvegarde UNIQUEMENT si le modèle s'est amélioré sur la validation
+    if val_acc > best_val_acc:
+        best_val_acc = val_acc
+        if not os.path.exists("models"):
+            os.makedirs("models")
+        torch.save(model.state_dict(), "models/resnet18_baseline.pth")
+        print(f"🌟 Nouveau meilleur modèle sauvegardé (Val Acc: {best_val_acc:.2f}%) !")
+
+print(f"\n✅ Entraînement terminé ! Meilleure précision de validation : {best_val_acc:.2f}%")
