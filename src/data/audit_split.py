@@ -14,9 +14,10 @@ Usage :
 """
 
 from pathlib import Path
+import sys
 
 import pandas as pd
-import sys
+
 SPLITS_PATH = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("data/processed/cifake_splits.csv")
 RAW_ROOT = Path("data/raw")
 
@@ -24,12 +25,14 @@ OOD_GENERATOR = "glide"
 CLASS_RATIO_MIN = 0.4
 CLASS_RATIO_MAX = 0.6
 
+
 def load_splits(path: Path) -> pd.DataFrame:
     if not path.exists():
         raise FileNotFoundError(
             f"splits.csv introuvable : {path}. Lance d'abord src/data/split.py."
         )
     return pd.read_csv(path)
+
 
 def audit(df: pd.DataFrame) -> list[str]:
     errors: list[str] = []
@@ -90,6 +93,7 @@ def audit(df: pd.DataFrame) -> list[str]:
 
     return errors
 
+
 def main() -> None:
     print(f"Chargement de {SPLITS_PATH}...")
     df = load_splits(SPLITS_PATH)
@@ -112,6 +116,7 @@ def main() -> None:
         raise SystemExit(1)
     else:
         print("✅ Aucune erreur détectée. Split valide.")
+
 
 if __name__ == "__main__":
     main()
