@@ -4,8 +4,12 @@ Toutes les modifications notables du projet sont documentées ici.
 ## [Etape 4] — 2026-11-29
 
 ### Mergé
+- PR : Entraînement baseline ResNet-18 sur les 28 000 images (MPS, 5 époques).
 - PR #4 : baseline ResNet-18 de B (dataset loader, training loop, seeds, checkpoint sélectionné sur validation)
 - PR #3 : GenImage OOD split (GLIDE réservé)
+
+### Résultats
+- Meilleure validation accuracy : 97.07 % (checkpoint figé).
 
 ### Ajouté
 - `docs/ood_protocol.md` : protocole OOD (verrouillage du générateur C, seuil sur validation, évaluation unique)
