@@ -1,7 +1,7 @@
 import torch
 import torch.nn as nn
 import torch.optim as optim
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, Subset
 from src.data.dataset import AIImageDataset
 from src.data.preprocessing import get_train_transforms, get_eval_transforms
 from src.models.efficientnet import get_efficientnet_b0
@@ -14,10 +14,7 @@ def main():
     set_seed(42)
     
     # 2. Configuration du device
-    if torch.backends.mps.is_available():
-        device = torch.device("mps")
-    else:
-        device = torch.device("cpu")
+    device = torch.device("cpu")
     print(f"Device utilisé : {device}")
 
     # 3. Chargement des données
@@ -25,12 +22,15 @@ def main():
     train_dataset = AIImageDataset(split_name='train', transform=get_train_transforms())
     val_dataset = AIImageDataset(split_name='val', transform=get_eval_transforms())
 
-    # 4. Utilisation de TOUTES les images 
-    train_loader = DataLoader(train_dataset, batch_size=32, shuffle=True)
-    val_loader = DataLoader(val_dataset, batch_size=32, shuffle=False)
+    # 4. Échantillonnage (mêmes paramètres que la baseline ResNet pour équité)
+    train_subset = Subset(train_dataset, range(5000))
+    val_subset = Subset(val_dataset, range(1000))
 
-    print(f"Images d'entraînement utilisées : {len(train_dataset)}")
-    print(f"Images de validation utilisées : {len(val_dataset)}")
+    train_loader = DataLoader(train_subset, batch_size=32, shuffle=True)
+    val_loader = DataLoader(val_subset, batch_size=32, shuffle=False)
+
+    print(f"Images d'entraînement utilisées : {len(train_subset)}")
+    print(f"Images de validation utilisées : {len(val_subset)}")
 
     # 5. Initialisation du modèle EfficientNet-B0
     model = get_efficientnet_b0(num_classes=2, freeze_backbone=False).to(device)
@@ -40,7 +40,7 @@ def main():
     optimizer = optim.Adam(model.parameters(), lr=0.001) 
     
     # 7. Hyperparamètres
-    epochs = 5 
+    epochs = 3 
     best_val_acc = 0.0
 
     # 8. Boucle d'entraînement
