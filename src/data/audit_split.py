@@ -19,7 +19,15 @@ import sys
 import pandas as pd
 
 SPLITS_PATH = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("data/processed/cifake_splits.csv")
-RAW_ROOT = Path("data/raw")
+# Le préfixe des chemins dépend du dataset :
+# - GenImage : chemins relatifs à data/raw/ (ex. "genimage/sd_v14/fake/...")
+# - CIFAKE   : chemins relatifs à data/raw/cifake/ (ex. "train/REAL/...")
+if len(sys.argv) > 2:
+    RAW_ROOT = Path(sys.argv[2])
+elif "cifake" in str(SPLITS_PATH).lower():
+    RAW_ROOT = Path("data/raw/cifake")
+else:
+    RAW_ROOT = Path("data/raw")
 
 OOD_GENERATOR = "glide"
 CLASS_RATIO_MIN = 0.4
