@@ -1,7 +1,7 @@
 import torch
 import torch.nn as nn
 import torch.optim as optim
-from torch.utils.data import DataLoader, Subset
+from torch.utils.data import DataLoader
 from src.data.dataset import AIImageDataset
 from src.data.preprocessing import get_train_transforms, get_eval_transforms
 from src.models.resnet import get_resnet18
@@ -12,31 +12,33 @@ import os
 # 🚨 NOUVEAU : On fixe les seeds au tout début pour la reproductibilité
 set_seed(42) 
 
-# Configuration du device (CPU)
-device = torch.device("cpu")
+# Configuration du device 
+if torch.backends.mps.is_available():
+    device = torch.device("mps")
+else:
+    device = torch.device("cpu")
 print(f"Device utilisé : {device}")
 
 print("Chargement des données...")
 train_dataset = AIImageDataset(split_name='train', transform=get_train_transforms())
 val_dataset = AIImageDataset(split_name='val', transform=get_eval_transforms())
 
-# On garde 5000 images pour le train, mais on va faire plus d'époques
-train_subset = Subset(train_dataset, range(5000))
-val_subset = Subset(val_dataset, range(1000))
+# train_loader et val_loader avec batch_size=32
+train_loader = DataLoader(train_dataset, batch_size=32, shuffle=True)
+val_loader = DataLoader(val_dataset, batch_size=32, shuffle=False)
 
-train_loader = DataLoader(train_subset, batch_size=32, shuffle=True)
-val_loader = DataLoader(val_subset, batch_size=32, shuffle=False)
-
-print(f"Images d'entraînement utilisées : {len(train_subset)}")
-print(f"Images de validation utilisées : {len(val_subset)}")
+print(f"Images d'entraînement utilisées : {len(train_dataset)}")
+print(f"Images de validation utilisées : {len(val_dataset)}")
 
 # Modèle dégelé
 model = get_resnet18(num_classes=2, freeze_backbone=False).to(device)
 
 criterion = nn.CrossEntropyLoss()
+# Si MPS plante sur la loss, force le calcul sur CPU :
+# criterion = criterion.to("cpu") # (à décommenter seulement si on a une erreur)
 # Learning rate remonté à 0.001 pour que le modèle apprenne plus vite
 optimizer = optim.Adam(model.parameters(), lr=0.001) 
-epochs = 3 
+epochs = 5 
 
 # 🚨 NOUVEAU : On initialise la meilleure accuracy à 0
 best_val_acc = 0.0
