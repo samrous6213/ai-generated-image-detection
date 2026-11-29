@@ -10,6 +10,7 @@ models/*.pth
 models/*.pt
 models/*.ckpt
 !models/.gitkeep
+models.zip
 
 #Résultats volumineux
 #results/figures/*.png
