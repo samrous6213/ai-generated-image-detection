@@ -1,7 +1,20 @@
 # Changelog
 
 Toutes les modifications notables du projet sont documentées ici.
-## [etape 3] — 2026-11-18
+## [Etape 4] — 2026-11-29
+
+### Mergé
+- PR #4 : baseline ResNet-18 de B (dataset loader, training loop, seeds, checkpoint sélectionné sur validation)
+- PR #3 : GenImage OOD split (GLIDE réservé)
+
+### Ajouté
+- `docs/ood_protocol.md` : protocole OOD (verrouillage du générateur C, seuil sur validation, évaluation unique)
+- `src/data/audit_split.py` : support du préfixe CIFAKE (`data/raw/cifake/`)
+
+### Vérifié
+- Checklist 4.5 validée pour la PR de B (seeds, checkpoint, `dataset.py` restauré, `test_ood` absent)
+
+## [Etape 3] — 2026-11-18
 
 ### Ajouté (B — modèles)
 - `docs/state_of_the_art_models.md` : état de l'art des modèles
