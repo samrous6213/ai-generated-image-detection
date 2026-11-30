@@ -1,0 +1,3 @@
+experience,modele,batch,lr,epochs,device,duree,meilleur_val_acc,checkpoint
+baseline_resnet18,ResNet-18,32,0.001,5,MPS,~30 min,0.9707,models/resnet18_baseline.pth
+baseline_efficientnet,EfficientNet-B0,32,0.001,5,MPS,~45 min,0.9953,models/efficientnet_b0_baseline.pth

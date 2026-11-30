@@ -1,7 +1,7 @@
 # Méthodologie du projet
 
 > Document produit par la Personne A (Data & Protocole), avec relecture de B et C.
-> Dernière mise à jour : 17-11-2026
+> Dernière mise à jour : 30-11-2026
 
 ## 1. Principes directeurs
 - Séparation stricte des données par source (générateur), jamais par image individuelle.
@@ -55,6 +55,23 @@
 - Aucun `original_id` n'apparaît dans deux splits.
 - Aucun générateur C dans `train` ou `val`.
 - Les classes sont équilibrées dans chaque split (ratio ~50/50).
+
+### 4.4 Résultats de l'entraînement (Phase 4)
+- Deux architectures ont été entraînées pour comparer leur capacité à détecter les images générées : ResNet-18 (baseline) et EfficientNet-B0 (seconde approche). 
+- Les deux modèles ont été entraînés dans des conditions strictement identiques pour garantir une comparaison équitable : 28 000 images d'entraînement, 6 000 images de validation, un batch size de 32, l'optimiseur Adam avec un learning rate de 0,001, et 5 époques. 
+- L'accélération matérielle MPS (Apple Silicon) a été utilisée pour accélérer les calculs.
+
+-Les hyperparamètres exacts et les durées d'entraînement sont consignés dans le fichier results/tables/hyperparameters.csv. Le tableau suivant résume les résultats obtenus sur l'ensemble de validation :
+
+
+| Modèle	| Paramètres	| Val Accuracy	| Checkpoint |
+|---------|----------------|----------------|-------------|
+| ResNet-18	| ~11,2 M	| 97,07 %	| models/resnet18_baseline.pth |
+| EfficientNet-B0	| ~5,3 M	| 99,53 %	| models/efficientnet_b0_baseline.pth |
+
+- Vérification de la reproductibilité : les graines aléatoires sont fixées à 42 via `src/utils/reproducibility.py`, garantissant que les résultats sont reproductibles.
+- Le meilleur modèle est sélectionné sur l'accuracy de validation (et non à la fin de l'entraînement), conformément aux bonnes pratiques. 
+- Les deux checkpoints ont été figés et sont prêts pour l'évaluation OOD (Phase 6).
 
 ## 5. Protocole OOD (Phase 6)
 
