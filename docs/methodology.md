@@ -73,6 +73,16 @@
 - Le meilleur modèle est sélectionné sur l'accuracy de validation (et non à la fin de l'entraînement), conformément aux bonnes pratiques. 
 - Les deux checkpoints ont été figés et sont prêts pour l'évaluation OOD (Phase 6).
 
+### 4.5 Comparaison des architectures (Phase 5)
+
+Afin de répondre à la question secondaire portant sur le meilleur compromis entre performance et coût de calcul, deux architectures ont été comparées : ResNet-18 (baseline) et EfficientNet-B0 (seconde approche). 
+
+Pour garantir une comparaison scientifique valide, **toutes les conditions d'expérimentation ont été maintenues identiques**, à l'exception de l'architecture :
+- **Ce qui reste identique** : le split de données (`genimage_splits.csv` avec 28 000 images en entraînement et 6 000 en validation), les transformations d'images (`get_train_transforms` et `get_eval_transforms`), le batch size (32), l'optimiseur (Adam), le learning rate (0.001), la fonction de perte (CrossEntropyLoss), le nombre d'époques (5) et la sélection du checkpoint (meilleure accuracy de validation).
+- **Ce qui change** : l'architecture du réseau (ResNet-18 vs EfficientNet-B0), le nombre de paramètres (~11,2 M vs ~5,3 M) et la stratégie de remplacement de la couche de classification finale.
+
+Cette rigueur méthodologique garantit que toute différence de performance observée est attribuable à l'architecture du modèle et non à un biais expérimental.
+
 ## 5. Protocole OOD (Phase 6)
 
 [À COMPLÉTER PHASE 6 — sera rédigé dans un document séparé `docs/ood_protocol.md`]

@@ -1,7 +1,7 @@
 # Protocole OOD — Généralisation à un générateur inconnu
 
-> Document produit par la Personne A (Data & Protocole).
-> Dernière mise à jour : [À COMPLÉTER]
+> Document produit par la Personne A - Amrous Sara (Data & Protocole).
+> Dernière mise à jour : le 28 novembre 2026.
 
 ## 1. Principe
 Le générateur C (GLIDE) est **réservé au test OOD**. Il n'est jamais utilisé 
