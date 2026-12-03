@@ -6,7 +6,7 @@ def train_one_epoch(model, dataloader, criterion, optimizer, device):
     correct = 0
     total = 0
 
-    for images, labels in dataloader: 
+    for images, labels in dataloader:
         images, labels = images.to(device), labels.to(device)
         
         optimizer.zero_grad()

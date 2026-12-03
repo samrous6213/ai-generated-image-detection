@@ -14,20 +14,12 @@ class AIImageDataset(Dataset):
 
     def __getitem__(self, idx):
         row = self.data.iloc[idx]
-        
-        # On ajoute data/raw/ devant le chemin du CSV
         img_path = os.path.join("data", "raw", row['filepath'])
-        
-        # On s'assure que les labels sont bien 0 (real) ou 1 (fake)
         label = int(row['label'])
-        
         try:
             image = Image.open(img_path).convert('RGB')
         except FileNotFoundError:
-            image = Image.new('RGB', (224, 224), color='black')
-            
-        # 🚨 CORRECTION ICI : une seule ligne suffit !
+            raise FileNotFoundError(f"Image introuvable : {img_path}")
         if self.transform:
             image = self.transform(image)
-            
         return image, label
