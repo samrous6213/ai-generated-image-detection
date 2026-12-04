@@ -1,6 +1,7 @@
 import torch
 
 def train_one_epoch(model, dataloader, criterion, optimizer, device):
+    """Effectue une époque d'entraînement."""
     model.train()
     running_loss = 0.0
     correct = 0
@@ -25,6 +26,7 @@ def train_one_epoch(model, dataloader, criterion, optimizer, device):
     return epoch_loss, epoch_acc
 
 def evaluate(model, dataloader, criterion, device):
+    """Évalue le modèle sur un jeu de données."""
     model.eval()
     running_loss = 0.0
     correct = 0
