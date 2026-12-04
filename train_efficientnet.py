@@ -17,6 +17,7 @@ def main():
         print("✅ Utilisation de MPS (GPU Mac)")
     else:
         device = torch.device("cpu")
+        print("⚠️ MPS non disponible, utilisation du CPU")
 
     print("Chargement des données...")
     train_dataset = AIImageDataset(split_name='train', transform=get_train_transforms())

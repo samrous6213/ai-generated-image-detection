@@ -15,7 +15,8 @@ def find_best_threshold(model_path, device="cpu"):
     model.to(device)
     model.eval()
     
-    # On charge la validation (qui contient maintenant Midjourney)
+    # On charge la validation standard (SD 1.4 + BigGAN)
+    # IMPORTANT: On ne met PAS Midjourney ici, pour respecter le protocole OOD
     val_dataset = AIImageDataset(split_name='val', transform=get_eval_transforms())
     val_loader = DataLoader(val_dataset, batch_size=32, shuffle=False)
     
@@ -37,6 +38,8 @@ def find_best_threshold(model_path, device="cpu"):
     
     print(f"\n✅ Meilleur seuil trouvé : {best_threshold:.4f}")
     print(f"À ce seuil : TPR={tpr[best_idx]:.4f}, FPR={fpr[best_idx]:.4f}")
+    print("\n⚠️ Note: Ce seuil est calibré sur les générateurs connus (SD 1.4, BigGAN).")
+    print("   Il ne garantit pas une bonne détection sur Midjourney (OOD).")
     
     return best_threshold
 
