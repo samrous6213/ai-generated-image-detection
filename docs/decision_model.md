@@ -24,6 +24,8 @@ d'images générées par intelligence artificielle ?
 | **EfficientNet-B0** | Candidat principal | ~5,3 M | **99,53 %** |
 | **ResNet-18** | Modèle de référence | ~11,2 M | 97,07 % |
 
+>⚠️ Note : Le résultat d'EfficientNet-B0 (99.53%) présente un pattern Val Loss < Train Loss non encore expliqué (dû au Dropout/BatchNorm ou à un artefact du dataset). Ce chiffre est donc provisoire et devra être confirmé par l'évaluation OOD.
+
 Les deux modèles ont été entraînés avec le même split GenImage, les mêmes
 transformations, le même batch size (32), l'optimiseur Adam, un learning rate
 de 0,001, une perte CrossEntropyLoss et cinq époques. Seule l'architecture change
@@ -41,7 +43,7 @@ entre les deux expériences.
 
 ## 5. Décision
 
-**EfficientNet-B0 est retenu comme modèle principal pour l'application de
+**EfficientNet-B0 est retenu comme candidat principal, sous réserve de l'évaluation OOD pour l'application de
 démonstration Streamlit**, en raison de sa meilleure accuracy de validation et
 de son nombre réduit de paramètres.
 

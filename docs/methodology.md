@@ -69,6 +69,8 @@
 | ResNet-18	| ~11,2 M	| 97,07 %	| models/resnet18_baseline.pth |
 | EfficientNet-B0	| ~5,3 M	| 99,53 %	| models/efficientnet_b0_baseline.pth |
 
+>⚠️ Note : Le résultat d'EfficientNet-B0 (99.53%) présente un pattern Val Loss < Train Loss non encore expliqué (dû au Dropout/BatchNorm ou à un artefact du dataset). Ce chiffre est donc provisoire et devra être confirmé par l'évaluation OOD.
+
 - Vérification de la reproductibilité : les graines aléatoires sont fixées à 42 via `src/utils/reproducibility.py`, garantissant que les résultats sont reproductibles.
 - Le meilleur modèle est sélectionné sur l'accuracy de validation (et non à la fin de l'entraînement), conformément aux bonnes pratiques. 
 - Les deux checkpoints ont été figés et sont prêts pour l'évaluation OOD (Phase 6).
