@@ -1,7 +1,27 @@
 # Changelog
 
 Toutes les modifications notables du projet sont documentées ici.
-## [etape 3] — 2026-11-18
+## [Etape 4] — 2026-11-29
+
+### Mergé
+- PR #6: Entraînement baseline ResNet-18 sur les 28 000 images (MPS, 5 époques, Val Acc: 97.07%).
+- PR #5 : Entraînement EfficientNet-B0 sur les 28 000 images (MPS, 5 époques, Val Acc: 99.53%). En attente de merge.
+- PR #4 : baseline ResNet-18 de B (dataset loader, training loop, seeds, checkpoint sélectionné sur validation)
+- PR #3 : GenImage OOD split (GLIDE réservé)
+
+### Résultats
+- Meilleure validation accuracy : 97.07 % (checkpoint figé).
+
+### Ajouté
+- `docs/ood_protocol.md` : protocole de verrouillage du test OOD (GLIDE, seuil sur validation).
+- `src/models/efficientnet.py` et `train_efficientnet.py` : seconde approche (EfficientNet-B0).
+- `docs/methodology.md` : section 4.4 (résultats d'entraînement) et fichier `hyperparameters.csv`.
+- `results/tables/hyperparameters.csv` : suivi des hyperparamètres des deux modèles.
+
+### Vérifié
+- Checklist 4.5 validée pour la PR de B (seeds, checkpoint, `dataset.py` restauré, `test_ood` absent)
+
+## [Etape 3] — 2026-11-18
 
 ### Ajouté (B — modèles)
 - `docs/state_of_the_art_models.md` : état de l'art des modèles
