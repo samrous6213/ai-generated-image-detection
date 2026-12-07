@@ -1,7 +1,7 @@
 # Décision sur le modèle retenu
 
 > **Compte-rendu — Phase 5 : sélection du modèle**  
-> Dernière mise à jour : 30-11-2026
+> Dernière mise à jour : 07-12-2026
 
 ## 1. Participants
 
@@ -21,10 +21,10 @@ d'images générées par intelligence artificielle ?
 
 | Modèle | Rôle dans l'étude | Paramètres | Accuracy validation |
 |--------|-------------------|-----------:|--------------------:|
-| **EfficientNet-B0** | Candidat principal | ~5,3 M | **99,53 %** |
-| **ResNet-18** | Modèle de référence | ~11,2 M | 97,07 % |
+| **EfficientNet-B0** | Candidat principal | ~5,3 M | **99,43 %** |
+| **ResNet-18** | Modèle de référence | ~11,2 M | 98,57 % |
 
->⚠️ Note : Le résultat d'EfficientNet-B0 (99.53%) présente un pattern Val Loss < Train Loss non encore expliqué (dû au Dropout/BatchNorm ou à un artefact du dataset). Ce chiffre est donc provisoire et devra être confirmé par l'évaluation OOD.
+>⚠️ Note : Le résultat d'EfficientNet-B0 (99.43%) présente un pattern Val Loss < Train Loss non encore expliqué (dû au Dropout/BatchNorm ou à un artefact du dataset). Ce chiffre est donc provisoire et devra être confirmé par l'évaluation OOD.
 
 Les deux modèles ont été entraînés avec le même split GenImage, les mêmes
 transformations, le même batch size (32), l'optimiseur Adam, un learning rate
@@ -70,7 +70,7 @@ Ces garanties permettent d'attribuer les différences observées principalement
 
 ### 6.2 Performance et efficacité
 
-EfficientNet-B0 présente une avance de **2,46 points d'accuracy** sur ResNet-18
+EfficientNet-B0 présente une avance de **0,86 points d'accuracy** sur ResNet-18
 sur la validation. Avec environ deux fois moins de paramètres, il constitue
 également le choix le plus adapté à une application locale ou interactive.
 
