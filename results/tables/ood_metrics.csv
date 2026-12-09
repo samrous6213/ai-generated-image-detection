@@ -1,0 +1,3 @@
+n,n_real,n_fake,accuracy,precision,recall,f1,roc_auc,tn,fp,fn,tp,experiment,model,condition,split,threshold,n_unreadable
+20000,10000,10000,0.95035,0.9788410419989368,0.9206,0.9488276217469724,0.99222201,9801,199,794,9206,ood,resnet18_baseline,original,test_ood,0.4283,0
+20000,10000,10000,0.9805,0.986336032388664,0.9745,0.9803822937625755,0.9976900049999998,9865,135,255,9745,ood,efficientnet_b0_baseline,original,test_ood,0.4024,0

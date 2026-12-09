@@ -1,0 +1,14 @@
+{
+  "model_name": "resnet18_baseline",
+  "checkpoint": "models/resnet18_baseline.pth",
+  "checkpoint_sha256": "f69562d0559a5030befb8177e9153cdbd7ec8f4c47c4cbb4281c54055679179d",
+  "manifest": "data/processed/genimage_splits.csv",
+  "manifest_sha256": "53ee335aa2aaa037af10627073af4127cad0c252e1e08ec3581e71b4a8bbeb0d",
+  "threshold_from_validation": 0.4283,
+  "ood_sources": [
+    "glide"
+  ],
+  "preprocessing": "voir src/models/infer.py",
+  "frozen_at": "2026-12-09 00:16:48",
+  "notes": ""
+}
