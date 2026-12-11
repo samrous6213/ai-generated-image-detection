@@ -116,9 +116,9 @@ def choose_threshold_on_validation(y_true_val, y_score_val, method: str = "youde
     s = np.asarray(y_score_val, dtype=float)
     if method == "youden":
         fpr, tpr, thr = roc_curve(y, s)
-        thr = thr[np.isfinite(thr)]
-        j = (tpr - fpr)[: len(thr)]
-        return float(thr[int(np.argmax(j))])
+        ok = np.isfinite(thr)  # roc_curve ajoute un premier seuil infini : on garde score et J alignés
+        j = (tpr - fpr)[ok]
+        return float(thr[ok][int(np.argmax(j))])
     if method == "f1":
         cands = np.unique(s)
         f1s = [f1_score(y, (s >= t).astype(int), zero_division=0) for t in cands]

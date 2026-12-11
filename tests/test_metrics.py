@@ -69,3 +69,19 @@ def test_frozen_settings(tmp_path):
     ck.write_bytes(b"changed")
     assert not load_frozen_settings(ck, "toy", tmp_path)["checkpoint_ok"]
     assert load_frozen_settings(ck, "autre", tmp_path) is None
+
+
+def test_youden_threshold_is_true_optimum():
+    """Le seuil de Youden doit maximiser TPR - FPR (vérifié par force brute)."""
+    import numpy as np
+    from src.evaluation.metrics import choose_threshold_on_validation
+    rng = np.random.default_rng(0)
+    y = np.r_[np.zeros(300), np.ones(300)].astype(int)
+    s = np.r_[rng.beta(2, 8, 300), rng.beta(8, 2, 300)]
+
+    def j(t):
+        p = s >= t
+        return p[y == 1].mean() - p[y == 0].mean()
+
+    best = max(j(t) for t in np.unique(s))
+    assert abs(j(choose_threshold_on_validation(y, s, "youden")) - best) < 1e-12
