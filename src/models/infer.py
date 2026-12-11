@@ -55,7 +55,7 @@ def _build_model(state: dict, arch: str | None):
 
 
 def load_predictor(checkpoint_path: str | Path = "models/resnet18_baseline.pth",
-                   device=None, threshold: float = 0.5499, arch: str | None = None) -> Predictor:
+                   device=None, threshold: float = 0.5, arch: str | None = None) -> Predictor:
     import torch
     from src.data.preprocessing import get_eval_transforms
 
