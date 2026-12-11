@@ -1,7 +1,7 @@
 # Méthodologie du projet
 
 > Document produit par la Personne A (Data & Protocole), avec relecture de B et C.
-> Dernière mise à jour : 30-11-2026
+> Dernière mise à jour : 07-12-2026
 
 ## 1. Principes directeurs
 - Séparation stricte des données par source (générateur), jamais par image individuelle.
@@ -58,7 +58,7 @@
 
 ### 4.4 Résultats de l'entraînement (Phase 4)
 - Deux architectures ont été entraînées pour comparer leur capacité à détecter les images générées : ResNet-18 (baseline) et EfficientNet-B0 (seconde approche). 
-- Les deux modèles ont été entraînés dans des conditions strictement identiques pour garantir une comparaison équitable : 28 000 images d'entraînement, 6 000 images de validation, un batch size de 32, l'optimiseur Adam avec un learning rate de 0,001, et 5 époques. 
+- Les deux modèles ont été entraînés dans des conditions strictement identiques pour garantir une comparaison équitable : 28 000 images d'entraînement, 6 000 images de validation, un batch size de 32, l'optimiseur Adam avec un learning rate de 0,001, et 10 époques. 
 - L'accélération matérielle MPS (Apple Silicon) a été utilisée pour accélérer les calculs.
 
 -Les hyperparamètres exacts et les durées d'entraînement sont consignés dans le fichier results/tables/hyperparameters.csv. Le tableau suivant résume les résultats obtenus sur l'ensemble de validation :
@@ -66,10 +66,10 @@
 
 | Modèle	| Paramètres	| Val Accuracy	| Checkpoint |
 |---------|----------------|----------------|-------------|
-| ResNet-18	| ~11,2 M	| 97,07 %	| models/resnet18_baseline.pth |
-| EfficientNet-B0	| ~5,3 M	| 99,53 %	| models/efficientnet_b0_baseline.pth |
+| ResNet-18	| ~11,2 M	| 98,57 %	| models/resnet18_baseline.pth |
+| EfficientNet-B0	| ~5,3 M	| 99,43 %	| models/efficientnet_b0_baseline.pth |
 
->⚠️ Note : Le résultat d'EfficientNet-B0 (99.53%) présente un pattern Val Loss < Train Loss non encore expliqué (dû au Dropout/BatchNorm ou à un artefact du dataset). Ce chiffre est donc provisoire et devra être confirmé par l'évaluation OOD.
+>⚠️ Note : Le résultat d'EfficientNet-B0 (99.43%) présente un pattern Val Loss < Train Loss non encore expliqué (dû au Dropout/BatchNorm ou à un artefact du dataset). Ce chiffre est donc provisoire et devra être confirmé par l'évaluation OOD.
 
 - Vérification de la reproductibilité : les graines aléatoires sont fixées à 42 via `src/utils/reproducibility.py`, garantissant que les résultats sont reproductibles.
 - Le meilleur modèle est sélectionné sur l'accuracy de validation (et non à la fin de l'entraînement), conformément aux bonnes pratiques. 

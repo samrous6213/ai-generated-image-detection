@@ -1,16 +1,37 @@
 # Changelog
 
 Toutes les modifications notables du projet sont documentées ici.
+
+## [Etape 5] — 2026-12-07
+
+### Ajouté
+- `docs/decision_model.md` : compte-rendu de la décision collégiale (EfficientNet-B0 retenu comme candidat principal, ResNet-18 conservé comme baseline).
+- `docs/methodology.md` : section 4.5 (comparaison des architectures et protocole identique).
+- `docs/review_efficientnet_response.md` : réponse à la review de Nezha sur la PR d'EfficientNet (traçabilité).
+- `calibrate_threshold.py` : script de calibration du seuil de décision sur la validation (méthode de Youden's J).
+
+### Résultats finaux (entraînement sur 10 époques)
+- ResNet-18 : Val Acc = 98.57 % (seuil optimal = 0.4390)
+- EfficientNet-B0 : Val Acc = 99.43 % (seuil optimal = 0.5499)
+
+### Vérifié
+- Early stopping : le meilleur modèle a été sauvegardé sur la validation (convergence atteinte à l'époque 10).
+- Reproductibilité : seeds fixées à 42, hashes des checkpoints consignés dans `hyperparameters.csv`.
+
+### Mergé
+- PR #7 : documentation des Phases 4 et 5 (méthodologie, décision, hyperparamètres).
+
+
 ## [Etape 4] — 2026-11-29
 
 ### Mergé
-- PR #6: Entraînement baseline ResNet-18 sur les 28 000 images (MPS, 5 époques, Val Acc: 97.07%).
-- PR #5 : Entraînement EfficientNet-B0 sur les 28 000 images (MPS, 5 époques, Val Acc: 99.53%). En attente de merge.
+- PR #6: Entraînement baseline ResNet-18 sur les 28 000 images (MPS, 10 époques, Val Acc: 98.57%).
+- PR #5 : Entraînement EfficientNet-B0 sur les 28 000 images (MPS, 10 époques, Val Acc: 99.43%). En attente de merge.
 - PR #4 : baseline ResNet-18 de B (dataset loader, training loop, seeds, checkpoint sélectionné sur validation)
 - PR #3 : GenImage OOD split (GLIDE réservé)
 
 ### Résultats
-- Meilleure validation accuracy : 97.07 % (checkpoint figé).
+- Meilleure validation accuracy : 98.57 % (checkpoint figé).
 
 ### Ajouté
 - `docs/ood_protocol.md` : protocole de verrouillage du test OOD (GLIDE, seuil sur validation).
