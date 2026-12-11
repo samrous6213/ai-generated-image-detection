@@ -4,7 +4,7 @@ from src.models.resnet import get_resnet18
 from src.data.preprocessing import get_eval_transforms
 
 class Detector:
-    def __init__(self, model_path="models/resnet18_baseline.pth", device="cpu", threshold=0.5):
+    def __init__(self, model_path="models/resnet18_baseline.pth", device="cpu", THRESHOLDS = {"resnet18": 0.4390, "efficientnet_b0": 0.5499}):
         self.device = torch.device(device)
         self.threshold = threshold  # seuil calibré
         
