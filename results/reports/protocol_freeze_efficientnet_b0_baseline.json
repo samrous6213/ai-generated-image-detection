@@ -1,0 +1,14 @@
+{
+  "model_name": "efficientnet_b0_baseline",
+  "checkpoint": "models/efficientnet_b0_baseline.pth",
+  "checkpoint_sha256": "30f0932634a13cac2919c7b1b7d733a60772274c9f16f8e9b4d2b1ca59a081fe",
+  "manifest": "data/processed/genimage_splits.csv",
+  "manifest_sha256": "53ee335aa2aaa037af10627073af4127cad0c252e1e08ec3581e71b4a8bbeb0d",
+  "threshold_from_validation": 0.5499,
+  "ood_sources": [
+    "glide"
+  ],
+  "preprocessing": "voir src/models/infer.py",
+  "frozen_at": "2026-12-11 17:06:35",
+  "notes": ""
+}
