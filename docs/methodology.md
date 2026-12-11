@@ -1,7 +1,7 @@
 # Méthodologie du projet
 
 > Document produit par la Personne A (Data & Protocole), avec relecture de B et C.
-> Dernière mise à jour : 17-11-2026
+> Dernière mise à jour : 30-11-2026
 
 ## 1. Principes directeurs
 - Séparation stricte des données par source (générateur), jamais par image individuelle.
@@ -55,6 +55,35 @@
 - Aucun `original_id` n'apparaît dans deux splits.
 - Aucun générateur C dans `train` ou `val`.
 - Les classes sont équilibrées dans chaque split (ratio ~50/50).
+
+### 4.4 Résultats de l'entraînement (Phase 4)
+- Deux architectures ont été entraînées pour comparer leur capacité à détecter les images générées : ResNet-18 (baseline) et EfficientNet-B0 (seconde approche). 
+- Les deux modèles ont été entraînés dans des conditions strictement identiques pour garantir une comparaison équitable : 28 000 images d'entraînement, 6 000 images de validation, un batch size de 32, l'optimiseur Adam avec un learning rate de 0,001, et 5 époques. 
+- L'accélération matérielle MPS (Apple Silicon) a été utilisée pour accélérer les calculs.
+
+-Les hyperparamètres exacts et les durées d'entraînement sont consignés dans le fichier results/tables/hyperparameters.csv. Le tableau suivant résume les résultats obtenus sur l'ensemble de validation :
+
+
+| Modèle	| Paramètres	| Val Accuracy	| Checkpoint |
+|---------|----------------|----------------|-------------|
+| ResNet-18	| ~11,2 M	| 97,07 %	| models/resnet18_baseline.pth |
+| EfficientNet-B0	| ~5,3 M	| 99,53 %	| models/efficientnet_b0_baseline.pth |
+
+>⚠️ Note : Le résultat d'EfficientNet-B0 (99.53%) présente un pattern Val Loss < Train Loss non encore expliqué (dû au Dropout/BatchNorm ou à un artefact du dataset). Ce chiffre est donc provisoire et devra être confirmé par l'évaluation OOD.
+
+- Vérification de la reproductibilité : les graines aléatoires sont fixées à 42 via `src/utils/reproducibility.py`, garantissant que les résultats sont reproductibles.
+- Le meilleur modèle est sélectionné sur l'accuracy de validation (et non à la fin de l'entraînement), conformément aux bonnes pratiques. 
+- Les deux checkpoints ont été figés et sont prêts pour l'évaluation OOD (Phase 6).
+
+### 4.5 Comparaison des architectures (Phase 5)
+
+Afin de répondre à la question secondaire portant sur le meilleur compromis entre performance et coût de calcul, deux architectures ont été comparées : ResNet-18 (baseline) et EfficientNet-B0 (seconde approche). 
+
+Pour garantir une comparaison scientifique valide, **toutes les conditions d'expérimentation ont été maintenues identiques**, à l'exception de l'architecture :
+- **Ce qui reste identique** : le split de données (`genimage_splits.csv` avec 28 000 images en entraînement et 6 000 en validation), les transformations d'images (`get_train_transforms` et `get_eval_transforms`), le batch size (32), l'optimiseur (Adam), le learning rate (0.001), la fonction de perte (CrossEntropyLoss), le nombre d'époques (5) et la sélection du checkpoint (meilleure accuracy de validation).
+- **Ce qui change** : l'architecture du réseau (ResNet-18 vs EfficientNet-B0), le nombre de paramètres (~11,2 M vs ~5,3 M) et la stratégie de remplacement de la couche de classification finale.
+
+Cette rigueur méthodologique garantit que toute différence de performance observée est attribuable à l'architecture du modèle et non à un biais expérimental.
 
 ## 5. Protocole OOD (Phase 6)
 
