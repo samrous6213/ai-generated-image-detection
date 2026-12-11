@@ -24,9 +24,8 @@ class AIImageDataset(Dataset):
         try:
             image = Image.open(img_path).convert('RGB')
         except FileNotFoundError:
-            image = Image.new('RGB', (224, 224), color='black')
+            raise FileNotFoundError(f"Image introuvable : {img_path}")
             
-        # 🚨 CORRECTION ICI : une seule ligne suffit !
         if self.transform:
             image = self.transform(image)
             
