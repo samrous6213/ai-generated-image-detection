@@ -1,3 +1,3 @@
 experience,modele,batch,lr,epochs,device,duree,meilleur_val_acc,checkpoint,checkpoint_hash,operateur,machine
-baseline_resnet18,ResNet-18,32,0.001,5,MPS,~30 min,0.9707,models/resnet18_baseline.pth,a17dcbba1707b515a898c82e1ded0be3a74e537f5eabd926fa0b9f7e1a928dbc,Sara,Mac M1 Pro (MPS)
-baseline_efficientnet,EfficientNet-B0,32,0.001,5,MPS,~45 min,0.9953,models/efficientnet_b0_baseline.pth,6fec5f7b4644e5b17d3c4435d1b6bfa303960985e471383ec3bd9b5143bd2529,Sara,Mac M1 Pro (MPS)
+baseline_resnet18,ResNet-18,32,0.001,10,MPS,~60 min,0.9857,models/resnet18_baseline.pth,f69562d0559a5030befb8177e9153cdbd7ec8f4c47c4cbb4281c54055679179d,Sara,Mac M1 Pro (MPS)
+baseline_efficientnet,EfficientNet-B0,32,0.001,10,MPS,~75 min,0.9943,models/efficientnet_b0_baseline.pth,30f0932634a13cac2919c7b1b7d733a60772274c9f16f8e9b4d2b1ca59a081fe,Sara,Mac M1 Pro (MPS)

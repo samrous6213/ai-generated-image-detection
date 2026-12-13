@@ -2,6 +2,7 @@
 data/raw/
 !data/README.md
 data.zip
+models.zip
 
 #Modèles (checkpoints volumineux)
 models/*.pth
