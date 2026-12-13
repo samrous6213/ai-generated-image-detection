@@ -22,11 +22,7 @@ def _build_model(state):
 
 
 class Detector:
-<<<<<<< Updated upstream
-    def __init__(self, model_path="models/resnet18_baseline.pth", device="cpu", threshold=0.5):
-=======
     def __init__(self, model_path="models/resnet18_baseline.pth", device="cpu", threshold=None):
->>>>>>> Stashed changes
         self.device = torch.device(device)
 
         state = torch.load(model_path, map_location=self.device)
@@ -55,9 +51,5 @@ class Detector:
             "label": label,
             "probability_real": prob_real,
             "probability_fake": prob_fake,
-<<<<<<< Updated upstream
-            "threshold_used": self.threshold
-=======
             "threshold_used": self.threshold,
->>>>>>> Stashed changes
         }
