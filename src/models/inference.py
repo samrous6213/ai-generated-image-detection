@@ -53,5 +53,3 @@ class Detector:
             "probability_fake": prob_fake,
             "threshold_used": self.threshold,
         }
-        
-
