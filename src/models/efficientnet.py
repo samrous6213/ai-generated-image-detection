@@ -3,21 +3,20 @@ import torchvision.models as models
 
 def get_efficientnet_b0(num_classes=2, freeze_backbone=False):
     """
-    Charge EfficientNet-B0 préentraîné sur ImageNet et adapte la dernière couche
-    pour une classification binaire (réelle vs IA).
+    EfficientNet-B0 préentraîné sur ImageNet.
+    Par défaut, le backbone est dégelé (freeze_backbone=False) pour permettre
+    l'apprentissage des artefacts spécifiques aux images générées par IA.
     """
-    # 1. Chargement du modèle préentraîné
     model = models.efficientnet_b0(weights="IMAGENET1K_V1")
     
-    # 2. Gestion du transfert d'apprentissage (gel du backbone)
     if freeze_backbone:
         for param in model.parameters():
             param.requires_grad = False
+    else:
+        for param in model.parameters():
+            param.requires_grad = True
             
-    # 3. Adaptation de la couche de classification
-    # EfficientNet utilise un bloc 'classifier' contenant un Dropout et une Linear
-    # On remplace uniquement la couche Linear finale (index 1)
+    # Remplacement de la couche de classification finale
     in_features = model.classifier[1].in_features
     model.classifier[1] = nn.Linear(in_features, num_classes)
-    
     return model
