@@ -45,3 +45,6 @@ env/
 *.log
 results_v1_backup/
 results_v2_seuils_youden/
+archive_v2/
+archive_v2.zip
+results_v2_final/
