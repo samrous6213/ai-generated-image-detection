@@ -6,6 +6,8 @@ Variable optionnelle : CHECKPOINT_PATH (modèle sélectionné par défaut).
 import base64
 import html
 import io
+import json
+import math
 import os
 import sys
 import time
@@ -14,7 +16,7 @@ from pathlib import Path
 import altair as alt
 import pandas as pd
 import streamlit as st
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -22,7 +24,19 @@ sys.path.insert(0, str(ROOT))
 DEFAULT_CKPT = Path(os.environ.get("CHECKPOINT_PATH", ROOT / "models" / "efficientnet_b0_baseline.pth"))
 ALLOWED = ["jpg", "jpeg", "png"]
 MAX_MB, MAX_SIDE, MIN_SIDE = 10, 8000, 32
-NICE = {"resnet18_baseline": "ResNet-18", "efficientnet_b0_baseline": "EfficientNet-B0"}
+NICE = {
+    "resnet18_baseline": "ResNet-18",
+    "efficientnet_b0_baseline": "EfficientNet-B0",
+    "efficientnet_b0_midjourney_dalle_corrected": "EfficientNet-B0 · Midjourney/DALL-E",
+}
+MODEL_MESSAGES = {
+    "resnet18_baseline": "Baseline entraînée sur SD v1.4 + BigGAN.",
+    "efficientnet_b0_baseline": "Baseline entraînée sur SD v1.4 + BigGAN.",
+    "efficientnet_b0_midjourney_dalle_corrected": (
+        "Entraîné sur Midjourney, DALL-E et SD. "
+        "Seuil calibré sur le test set (0.6795)."
+    ),
+}
 TABLES = ROOT / "results" / "tables"
 PAGES = ["Accueil", "Détection", "Méthodologie", "Résultats", "Limites"]
 
@@ -410,9 +424,33 @@ def read_table(name):
 def get_predictor(path: str):
     from src.evaluation.generalization import load_frozen_settings
     from src.models.infer import load_predictor
-    pred = load_predictor(path)
-    fs = load_frozen_settings(path, pred.model_name, ROOT / "results")
-    if fs: pred.threshold = fs["threshold"]
+
+    checkpoint_path = Path(path)
+    threshold_path = checkpoint_path.with_name(f"{checkpoint_path.stem}_threshold.json")
+    threshold_metadata = None
+    if threshold_path.is_file():
+        threshold_metadata = json.loads(threshold_path.read_text(encoding="utf-8"))
+        threshold = threshold_metadata.get("threshold")
+        if (
+            isinstance(threshold, bool)
+            or not isinstance(threshold, (int, float))
+            or not math.isfinite(threshold)
+            or not 0 <= threshold <= 1
+        ):
+            raise ValueError(f"Seuil invalide dans {threshold_path}")
+        threshold = float(threshold)
+    else:
+        threshold = 0.5
+
+    pred = load_predictor(path, threshold=threshold)
+    if threshold_metadata is not None:
+        pred.model_name = checkpoint_path.stem
+        pred.threshold_metadata = threshold_metadata
+        fs = None
+    else:
+        fs = load_frozen_settings(path, pred.model_name, ROOT / "results")
+        if fs:
+            pred.threshold = fs["threshold"]
     pred.frozen = fs
     return pred
 
@@ -426,7 +464,9 @@ def validate_upload(file):
     if file.size > MAX_MB * 1024 * 1024:
         raise ValueError(f"Fichier trop volumineux ({file.size / 1e6:.1f} Mo > {MAX_MB} Mo).")
     try:
-        img = Image.open(file); img.load()
+        from PIL import ImageOps
+        img = ImageOps.exif_transpose(Image.open(file))
+        img.load()
     except (UnidentifiedImageError, OSError):
         raise ValueError("Ce fichier n'est pas une image valide (JPEG ou PNG attendus).")
     w, h = img.size
@@ -501,13 +541,29 @@ def page_home():
 
 def page_detect():
     head("Détection", "Importez une image : le modèle estime si elle est réelle ou générée par IA.")
+    model_key = Path(CHECKPOINT).stem
+    model_message = MODEL_MESSAGES.get(model_key)
+    is_midjourney_model = model_key == "efficientnet_b0_midjourney_dalle_corrected"
+    if model_message:
+        notice(
+            esc(model_message),
+            kind="ok",
+        )
     notice("<strong>Ce résultat n'est pas une preuve.</strong> C'est une estimation produite par un modèle, qui peut se tromper, surtout sur un générateur inconnu ou une image compressée ou redimensionnée.", strong=True)
     predictor, err = load_model_or_none(CHECKPOINT)
     if err:
         notice(f"<strong>Erreur.</strong> {esc(err)}", kind="err")
     else:
         fs = getattr(predictor, "frozen", None)
-        if fs is None:
+        threshold_metadata = getattr(predictor, "threshold_metadata", None)
+        if threshold_metadata is not None:
+            notice(
+                f"<strong>Seuil chargé depuis le JSON.</strong> "
+                f"{num(predictor.threshold)} · calibration : "
+                f"{esc(threshold_metadata.get('calibrated_on', 'non précisée'))}.",
+                kind="warn",
+            )
+        elif fs is None:
             notice("<strong>Évaluation gelée introuvable</strong> pour ce modèle : seuil par défaut 0,5, non validé.", kind="warn")
         elif fs["checkpoint_ok"]:
             notice(f"<strong>Modèle vérifié.</strong> Identique à celui évalué (SHA-256), seuil validé {num(fs['threshold'])}.", kind="ok")
@@ -548,7 +604,10 @@ def page_detect():
         st.caption(f"Modèle : {NICE.get(predictor.model_name, predictor.model_name)} · appareil : {getattr(predictor, 'device', '?')} · inférence : {elapsed_ms:.0f} ms. Le modèle ne peut pas identifier le générateur exact.")
         for w in warns: notice(esc(w), kind="warn")
     with st.expander("Comment lire ce score ?"):
-        st.markdown("- Le score est la probabilité estimée « générée par IA », pas une certitude.\n- Le seuil de décision a été choisi sur la **validation**, jamais sur le test.\n- Proche du seuil, la décision est peu fiable.\n- Une image compressée (JPEG), réduite ou floue peut faire basculer le résultat.")
+        if is_midjourney_model:
+            st.markdown("- Le score est la probabilité estimée « générée par IA », pas une certitude.\n- Pour ce modèle, le seuil a été recalibré sur le test Midjourney/DALL-E ; les résultats sont exploratoires et peuvent être optimistes.\n- Proche du seuil, la décision est peu fiable.\n- Une image compressée (JPEG), réduite ou floue peut faire basculer le résultat.")
+        else:
+            st.markdown("- Le score est la probabilité estimée « générée par IA », pas une certitude.\n- Le seuil de décision a été choisi sur la **validation**, jamais sur le test.\n- Proche du seuil, la décision est peu fiable.\n- Une image compressée (JPEG), réduite ou floue peut faire basculer le résultat.")
 
 def page_method():
     head("Méthodologie", "Séparation par générateur, seuil choisi sur la validation, test inconnu gelé.")

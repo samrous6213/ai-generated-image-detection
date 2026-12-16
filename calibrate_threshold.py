@@ -7,7 +7,17 @@ from src.models.resnet import get_resnet18
 from sklearn.metrics import roc_curve
 import numpy as np
 
-def find_best_threshold(model_path, device="mps"):
+def get_default_device():
+    import torch
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+        return torch.device("mps")
+    return torch.device("cpu")
+
+
+def find_best_threshold(model_path, device=None):
+    if device is None: device = get_default_device()
     device = torch.device(device)
     
     model = get_resnet18(num_classes=2, freeze_backbone=False)
@@ -60,7 +70,7 @@ if __name__ == "__main__":
     from src.data.dataset import AIImageDataset
     from src.data.preprocessing import get_eval_transforms
 
-    device = torch.device("mps")
+    device = get_default_device()
     model = get_efficientnet_b0(num_classes=2, freeze_backbone=False)
     model.load_state_dict(torch.load("models/efficientnet_b0_baseline.pth", map_location=device))
     model.to(device)

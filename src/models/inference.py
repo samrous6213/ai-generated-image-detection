@@ -1,3 +1,5 @@
+from xml.parsers.expat import model
+
 import torch
 from PIL import Image
 from src.models.resnet import get_resnet18
@@ -5,7 +7,6 @@ from src.data.preprocessing import get_eval_transforms
 
 # Seuils calibrés sur la validation (critère de Youden, calibrate_threshold.py)
 THRESHOLDS = {"resnet18": 0.4390, "efficientnet_b0": 0.5499}
-
 
 def _build_model(state):
     """ResNet-18 a 'fc.weight', EfficientNet-B0 a 'classifier.1.weight'."""
@@ -26,6 +27,8 @@ class Detector:
         self.device = torch.device(device)
 
         state = torch.load(model_path, map_location=self.device)
+        if isinstance(state, dict) and "model_state_dict" in state:
+            state = state["model_state_dict"]
         self.model, self.arch = _build_model(state)
         self.model.load_state_dict(state)
         self.model.to(self.device)

@@ -16,6 +16,7 @@ data/
 ├── raw/                 # datasets téléchargés tels quels, non versionnés
 │   ├── cifake/          # prototype
 │   ├── genimage/        # expérience principale
+│   └── midjourney_dalle_sd/ # test additionnel Midjourney / DALL-E
 │   └── deepshield/      # facultatif
 ├── processed/
 │   ├── metadata.csv
@@ -59,6 +60,14 @@ data/
 - **Accès** : compte Zenodo requis pour le téléchargement.
 - **Statut** : facultatif, non nécessaire au protocole principal.
 - **Placement** : `data/raw/deepshield/` si le dataset est utilisé.
+
+### Midjourney / DALL-E (évaluation additionnelle)
+
+- **Format source** : Parquet Hugging Face, dans `data/raw/midjourney_dalle_sd/data/`.
+- **Extraction** : lancer `python src/data/extract_midjourney_dalle.py` depuis la racine du dépôt. Les images sont écrites dans `images/{train,test}/{real,fake}/`.
+- **Labels** : le Parquet source utilise `0=fake`, `1=real`; l'extraction inverse ces labels pour écrire `real=0`, `fake=1`, convention attendue par `ImageFolder` et les métriques du projet.
+- **Entraînement et comparaison** : lancer `python train_midjourney_dalle.py`. Le checkpoint corrigé est sauvegardé sous `models/efficientnet_b0_midjourney_dalle_corrected.pth`; l'ancien checkpoint et les anciens splits ne sont pas modifiés.
+- **Protocole** : les scripts conservent les labels `real=0`, `fake=1`. Le jeu `test` est utilisé pour sélectionner le meilleur epoch et recalibrer le seuil selon la demande; les résultats sont donc exploratoires et ne représentent pas une évaluation indépendante.
 
 ## Fichiers produits (dans `data/processed/`)
 

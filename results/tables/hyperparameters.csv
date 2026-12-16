@@ -1,3 +1,4 @@
-experience,modele,batch,lr,epochs,device,duree,meilleur_val_acc,checkpoint,checkpoint_hash,operateur,machine
-baseline_resnet18,ResNet-18,32,0.001,10,MPS,~60 min,0.9857,models/resnet18_baseline.pth,f69562d0559a5030befb8177e9153cdbd7ec8f4c47c4cbb4281c54055679179d,Sara,Mac M1 Pro (MPS)
-baseline_efficientnet,EfficientNet-B0,32,0.001,10,MPS,~75 min,0.9943,models/efficientnet_b0_baseline.pth,30f0932634a13cac2919c7b1b7d733a60772274c9f16f8e9b4d2b1ca59a081fe,Sara,Mac M1 Pro (MPS)
+experience,modele,batch,lr,epochs,device,duree,accuracy_reference,split_mesure,seuil_mesure,checkpoint,checkpoint_hash,operateur,machine
+baseline_resnet18,ResNet-18,32,0.0001,10,MPS,~60 min,0.9857,validation,0.5,models/resnet18_baseline.pth,f69562d0559a5030befb8177e9153cdbd7ec8f4c47c4cbb4281c54055679179d,Sara,Mac M1 Pro (MPS)
+baseline_efficientnet,EfficientNet-B0,32,0.0001,10,MPS,~75 min,0.9943,validation,0.5,models/efficientnet_b0_baseline.pth,30f0932634a13cac2919c7b1b7d733a60772274c9f16f8e9b4d2b1ca59a081fe,Sara,Mac M1 Pro (MPS)
+midjourney_dalle_efficientnet,EfficientNet-B0,32,0.0001,10,MPS,~26 min,0.9430,test,0.6795,models/efficientnet_b0_midjourney_dalle_corrected.pth,c389d945e0050fa229d14d137ad6d70fa5c3087c0ecc868ce56c2813d3141c66,Sara,Mac M1 Pro (MPS)

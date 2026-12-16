@@ -1,0 +1,6 @@
+{
+  "threshold": 0.6794607639312744,
+  "method": "Youden J",
+  "calibrated_on": "Midjourney/DALL-E test set",
+  "n_test": 1000
+}
