@@ -1,7 +1,7 @@
 # Méthodologie du projet
 
 > Document produit par la Personne A (Data & Protocole), avec relecture de B et C.
-> Dernière mise à jour : 07-12-2026
+> Dernière mise à jour : 16-12-2026
 
 ## 1. Principes directeurs
 - Séparation stricte des données par source (générateur), jamais par image individuelle.
@@ -309,4 +309,56 @@ Chaque **samedi** :
 
 > **Un commit = une idée. Une PR = un objectif. Une branche = un rôle.**
 > Si tu hésites sur le nom d'un commit, c'est que tu fais trop de choses à la fois : découpe.
+
+## 9. Modèles finaux
+
+Trois checkpoints sont conservés dans `models/` :
+
+| Modèle | Architecture | Entraînement | Seuil | Accuracy enregistrée |
+|---|---|---|---:|---:|
+| `resnet18_baseline.pth` | ResNet-18 | GenImage : SD v1.4 + BigGAN | 0,4390 | 98,57 % (validation) |
+| `efficientnet_b0_baseline.pth` | EfficientNet-B0 | GenImage : SD v1.4 + BigGAN | 0,5499 | 99,43 % (validation) |
+| `efficientnet_b0_midjourney_dalle_corrected.pth` | EfficientNet-B0 | Midjourney + DALL-E + Stable Diffusion | 0,6795 | 94,30 % (test exploratoire) |
+
+Dans `results/tables/hyperparameters.csv`, `accuracy_reference` indique le split
+et le score reporté, tandis que `seuil_mesure` précise le seuil appliqué pour ce
+score. Les accuracies baseline sont les résultats d'entraînement/validation à
+la décision standard (argmax, équivalente au seuil 0,5) ; les seuils 0,4390 et
+0,5499 sont les seuils distinctement calibrés sur validation. Pour le modèle
+corrigé, l'accuracy de 94,30 % correspond au seuil test de 0,6795.
+
+### 9.1 Correction des labels Midjourney/DALL-E
+
+Dans le dataset Parquet d'origine, `0 = fake` et `1 = real`. Pour conserver la
+convention commune au projet (`0 = real`, `1 = fake / IA`), le script
+`src/data/extract_midjourney_dalle.py` inverse le label à l'extraction
+(`label = 1 - row["label"]`). Les images sont ensuite rangées sous
+`images/{train,test}/real/` et `images/{train,test}/fake/`. Le Dataset utilise
+explicitement `class_to_idx = {"real": 0, "fake": 1}` ; il ne dépend donc pas de
+l'ordre alphabétique par défaut d'ImageFolder.
+
+Après correction, le corpus extrait comporte 5 000 images d'entraînement et
+1 000 images de test, équilibrées entre les deux classes. Le modèle corrigé est
+enregistré dans un nouveau checkpoint afin de préserver les modèles antérieurs.
+
+### 9.2 Résultats Midjourney/DALL-E/SD
+
+Sur les 1 000 images de test, au seuil calibré de 0,6795 :
+
+- Accuracy : **94,30 %**
+- F1 : **94,26 %**
+- ROC-AUC : **0,9820**
+- Matrice de confusion (réel puis prédit, ordre `real`, `fake`) :
+  `[[475, 25], [32, 468]]`
+
+Au seuil standard de 0,5, l'accuracy est de 93,90 %. L'ancien modèle entraîné
+avec l'ordre de labels inversé obtient 93,30 % d'accuracy après inversion de ses
+sorties sur ce même test corrigé. Son ancien score de 93,9 % utilisait des
+labels incohérents et n'est pas comparable.
+
+**Limite importante :** le jeu de test Midjourney/DALL-E a été utilisé pour
+choisir le meilleur epoch et pour calibrer le seuil. Ces résultats sont
+exploratoires et probablement optimistes ; ils ne constituent pas une mesure
+indépendante de généralisation. Les accuracies baseline ci-dessus sont des
+résultats de validation GenImage, pas des résultats du même test.
 

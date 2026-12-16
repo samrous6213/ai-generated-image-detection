@@ -2,6 +2,24 @@
 
 Toutes les modifications notables du projet sont documentées ici.
 
+## Semaine 5 — Modèle Midjourney/DALL-E corrigé (2026-12-16)
+
+### Ajouté
+- Extraction des images Parquet : 5 000 images train et 1 000 images test.
+- EfficientNet-B0 réentraîné sur les labels corrigés; checkpoint conservé sous `models/efficientnet_b0_midjourney_dalle_corrected.pth`.
+- Seuil recalibré à 0,6795; accuracy exploratoire de 94,30 % sur le test.
+- Application Streamlit et documentation mises à jour pour les trois modèles finaux.
+
+### Corrigé
+- Labels Parquet inversés lors de l'extraction afin de conserver `real=0`, `fake=1` dans le projet.
+- Mapping ImageFolder fixé explicitement à `real=0`, `fake=1`.
+
+### Supprimé
+- Ancien checkpoint `efficientnet_b0_midjourney_dalle.pth` et son seuil, entraînés avec les labels inversés.
+
+### Limite
+- Le test a servi au choix du meilleur epoch et à la calibration du seuil; les résultats sont exploratoires et potentiellement optimistes.
+
 ## [Etape 5] — 2026-12-07
 
 ### Ajouté
