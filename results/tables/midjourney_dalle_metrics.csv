@@ -1,2 +1,3 @@
-model,threshold,n,accuracy,precision,recall,f1,roc_auc,tn,fp,fn,tp
-efficientnet_b0_midjourney_dalle_corrected,0.6795,1000,0.437,0.441340782122905,0.474,0.4570877531340405,0.42285799999999996,200,300,263,237
+seuil,n,accuracy,acc_ci95_low,acc_ci95_high,precision,recall,f1,roc_auc,tn,fp,fn,tp,note
+0.5,1000,0.939,0.924,0.953,0.931237721021611,0.948,0.9395441030723488,0.982052,465,35,26,474,exploratoire : test utilisé pour le checkpoint et le seuil
+0.6795,1000,0.943,0.927,0.956,0.949290060851927,0.936,0.9425981873111784,0.982052,475,25,32,468,exploratoire : test utilisé pour le checkpoint et le seuil
