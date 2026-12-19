@@ -530,9 +530,10 @@ def page_home():
             model_class = "efficientnet" if "EfficientNet" in name else "resnet"
             if model in CROSS: model_class = "midjourney"
             std_lab = "GenImage, sources non vues" if model in CROSS else "sources connues"
-            if len(std): cards += metric_card(f"{name} · {std_lab}", pct(std.accuracy.iloc[0]), f"accuracy, n = {thousands(std.n.iloc[0])}", col, model_class)
+            if len(std): cards += metric_card(f"{name} · {std_lab}", pct(std.accuracy.iloc[0]), (f"accuracy, AUC {std.roc_auc.iloc[0]:.2f}, n = {thousands(std.n.iloc[0])}".replace(".", ",") if model in CROSS else f"accuracy, n = {thousands(std.n.iloc[0])}"), col, model_class)
             if len(ood):
                 d = f"{(ood.accuracy.iloc[0] - std.accuracy.iloc[0]) * 100:+.2f} pts vs standard".replace(".", ",") if len(std) else "accuracy"
+                if model in CROSS: d = f"accuracy, AUC {ood.roc_auc.iloc[0]:.2f}".replace(".", ",")
                 cards += metric_card(f"{name} · GLIDE inconnu", pct(ood.accuracy.iloc[0]), f"{d}, n = {thousands(ood.n.iloc[0])}", col, model_class)
         n_mod = t["model"].nunique()
         st.markdown(f'<div class="metric-grid by-model" style="grid-template-columns:repeat({n_mod}, minmax(0, 1fr))">{cards}</div>', unsafe_allow_html=True)
