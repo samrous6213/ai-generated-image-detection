@@ -1,0 +1,2 @@
+model,threshold,n,accuracy,precision,recall,f1,roc_auc,tn,fp,fn,tp
+efficientnet_b0_midjourney_dalle_corrected,0.6795,1000,0.437,0.441340782122905,0.474,0.4570877531340405,0.42285799999999996,200,300,263,237
