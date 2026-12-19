@@ -70,4 +70,4 @@ def load_predictor(checkpoint_path: str | Path = "models/resnet18_baseline.pth",
     model, arch = _build_model(state, arch)
     model.load_state_dict(state)  # strict : échoue si l'architecture ne correspond pas
     model.to(device).eval()
-    return Predictor(model, get_eval_transforms(), device, threshold, f"{arch}_baseline")
+    return Predictor(model, get_eval_transforms(), device, threshold, checkpoint_path.stem)

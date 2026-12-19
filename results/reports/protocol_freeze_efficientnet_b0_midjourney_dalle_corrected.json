@@ -1,0 +1,14 @@
+{
+  "model_name": "efficientnet_b0_midjourney_dalle_corrected",
+  "checkpoint": "models/efficientnet_b0_midjourney_dalle_corrected.pth",
+  "checkpoint_sha256": "c389d945e0050fa229d14d137ad6d70fa5c3087c0ecc868ce56c2813d3141c66",
+  "manifest": "data/processed/genimage_splits.csv",
+  "manifest_sha256": "53ee335aa2aaa037af10627073af4127cad0c252e1e08ec3581e71b4a8bbeb0d",
+  "threshold_from_validation": 0.6794607639312744,
+  "ood_sources": [
+    "glide"
+  ],
+  "preprocessing": "voir src/models/infer.py",
+  "frozen_at": "2026-12-18 22:35:37",
+  "notes": ""
+}

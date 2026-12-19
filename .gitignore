@@ -16,7 +16,7 @@ models.zip
 results/figures/*.pdf
 !results/figures/.gitkeep
 results/error_examples/
-results_v1_backup/
+
 
 #Python
 __pycache__/
@@ -45,3 +45,5 @@ env/
 *.log
 results_v1_backup/
 results_v2_seuils_youden/
+results_avant_midjourney/
+results_v2_final/   

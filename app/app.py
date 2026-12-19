@@ -43,7 +43,9 @@ PAGES = ["Accueil", "Détection", "Méthodologie", "Résultats", "Limites"]
 # Palette Premium
 C = {"bg": "#05070A", "card": "rgba(20, 24, 32, 0.7)", "elev": "rgba(30, 36, 48, 0.9)", "line": "rgba(42, 49, 61, 0.8)",
      "text": "#F3F4F6", "dim": "#9CA3AF", "accent": "#5B8DEF", "accent2": "#00E5FF", "purple": "#8B5CF6"}
-SERIES = {"EfficientNet-B0": "#5B8DEF", "ResNet-18": "#CC8429"}
+SERIES = {"EfficientNet-B0": "#5B8DEF", "ResNet-18": "#CC8429", "EfficientNet-B0 · Midjourney/DALL-E": "#9F7AEA"}
+# Modèle entraîné sur un autre jeu : pour lui, GenImage (test standard) n'est PAS une source connue.
+CROSS = {"efficientnet_b0_midjourney_dalle_corrected"}
 GOOD, BAD, WARN = "#3DB88A", "#E5607A", "#E3B341"  # réelle / générée par IA / avertissement
 
 
@@ -180,21 +182,23 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecor
 
 .eyebrow { color: var(--dim); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
 /* Cartes métriques - Glassmorphism Coloré */
-.metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0; }
+.metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.7rem; margin: 0.8rem 0; }
+.metric-grid.by-model { grid-template-rows: repeat(2, auto); grid-auto-flow: column; }
 .metric-card { 
-    box-sizing: border-box; display: flex; flex-direction: column; min-height: 8.5rem; padding: 1.2rem 1.1rem; 
+    box-sizing: border-box; display: flex; flex-direction: column; min-height: 5.6rem; padding: 0.75rem 0.9rem; 
     background: var(--card); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
     border: 1px solid var(--line); border-radius: var(--r); 
     transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease; 
 }
 .metric-card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 10px 40px rgba(91, 141, 239, 0.15); }
 .metric-card .swatch { display: inline-block; width: 0.55rem; height: 0.55rem; margin-right: 0.45rem; border-radius: 1px; }
-.metric-value { margin-top: 0.6rem; color: var(--text); font-family: 'IBM Plex Mono', monospace; font-size: 1.8rem; font-weight: 700; }
-.metric-detail { margin-top: auto; padding-top: 0.4rem; color: var(--dim); font-size: 0.8rem; line-height: 1.45; }
+.metric-value { margin-top: 0.3rem; color: var(--text); font-family: 'IBM Plex Mono', monospace; font-size: 1.35rem; font-weight: 700; }
+.metric-detail { margin-top: auto; padding-top: 0.2rem; color: var(--dim); font-size: 0.74rem; line-height: 1.35; }
 
 /* Cartes métriques avec couleur spécifique */
 .metric-card.efficientnet { border-left: 3px solid var(--accent); }
 .metric-card.resnet { border-left: 3px solid var(--orange); }
+.metric-card.midjourney { border-left: 3px solid #9F7AEA; }
 
 /* Projet - Design premium coloré */
 .project-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 1rem 0; }
@@ -287,9 +291,10 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecor
 .chip:nth-child(2) { border-color: rgba(0, 229, 255, 0.5); color: #67E8F9; }
 .chip:nth-child(3) { border-color: rgba(204, 132, 41, 0.5); color: #FBBF24; }
 .chip:nth-child(4) { border-color: rgba(91, 141, 239, 0.5); color: #93C5FD; }
-.chip:nth-child(5) { border-color: rgba(236, 72, 153, 0.5); color: #F472B6; }
+.chip:nth-child(5) { border-color: rgba(159, 122, 234, 0.6); color: #C4B5FD; }
+.chip:nth-child(6) { border-color: rgba(236, 72, 153, 0.5); color: #F472B6; }
 
-@media (max-width: 980px) { .metric-grid, .panel-grid, .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .panel-grid.two { grid-template-columns: 1fr; } }
+@media (max-width: 980px) { .metric-grid.by-model { grid-auto-flow: row; grid-template-rows: none; } .metric-grid, .panel-grid, .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .panel-grid.two { grid-template-columns: 1fr; } }
 @media (max-width: 640px) { .metric-grid, .panel-grid, .project-grid { grid-template-columns: 1fr; } .page-title { font-size: 1.6rem; }
   .st-key-navbar [data-testid="stRadioGroup"] { overflow-x: auto; justify-content: flex-start; } }
 </style>
@@ -374,7 +379,7 @@ def degradation_figure():
     if std is None:
         return False
     rows = []  # (label, sous-titre, {modèle: accuracy}, séparateur)
-    for key, label, sub in (("standard", "Sources connues", "test standard"), ("ood", "GLIDE", "générateur inconnu")):
+    for key, label, sub in (("standard", "Test standard (GenImage)", "sources connues des modèles de base"), ("ood", "GLIDE", "générateur inconnu")):
         vals = {NICE.get(m, m): g.accuracy.iloc[0] for m, g in std[std.experiment == key].groupby("model")}
         if vals:
             rows.append((label, sub, vals, False))
@@ -401,7 +406,7 @@ def degradation_figure():
         f'<div class="fig"><div class="fig-head"><div></div><div class="fig-axis">{ticks}</div></div>{body}'
         f'<div class="fig-legend">{legend_html}<span>trait pointillé : 50 % (hasard)</span></div></div>', unsafe_allow_html=True)
     figcap("Figure 1", "Accuracy selon les conditions de test. Les transformations de robustesse portent sur 1 000 images du test "
-                       "standard, appliquées aux deux classes.")
+                       "standard, appliquées aux deux classes. Pour le modèle Midjourney / DALL-E, les sources GenImage ne font pas partie de l'entraînement.")
     return True
 
 
@@ -464,8 +469,9 @@ def validate_upload(file):
     if file.size > MAX_MB * 1024 * 1024:
         raise ValueError(f"Fichier trop volumineux ({file.size / 1e6:.1f} Mo > {MAX_MB} Mo).")
     try:
-        from PIL import ImageOps
-        img = ImageOps.exif_transpose(Image.open(file))
+        img = Image.open(file)
+        fmt = img.format  # exif_transpose renvoie une copie sans format : on le garde avant
+        img = ImageOps.exif_transpose(img)
         img.load()
     except (UnidentifiedImageError, OSError):
         raise ValueError("Ce fichier n'est pas une image valide (JPEG ou PNG attendus).")
@@ -474,17 +480,27 @@ def validate_upload(file):
     warns = []
     if min(w, h) < MIN_SIDE: warns.append(f"Image très petite ({w}×{h}) : peu fiable.")
     if max(w, h) / max(min(w, h), 1) > 3: warns.append("Rapport d'aspect inhabituel.")
-    if img.format == "JPEG": warns.append("Image JPEG : les détecteurs sont peu fiables sur la compression.")
-    return img.convert("RGB"), warns
+    if fmt == "JPEG": warns.append("Image JPEG : les détecteurs sont peu fiables sur la compression.")
+    # Fiabilité réduite : conditions où nos tests de robustesse montrent un effondrement (heuristique, seuils indicatifs).
+    reasons = []
+    if min(w, h) < 256: reasons.append(f"taille réduite ({w}×{h} px)")
+    if fmt == "JPEG" and file.size / max(w * h, 1) < 0.5: reasons.append("forte compression JPEG")
+    low = ", ".join(reasons) if reasons else None
+    if low:
+        warns.append(f"Fiabilité réduite ({low}). Dans ces conditions, nos tests montrent que les modèles de base ne détectent presque plus "
+                     "les images générées (un verdict « réelle » est trompeur) et peuvent accuser des images réelles à tort.")
+    return img.convert("RGB"), warns, low
 
-def verdict_html(score, thr):
+def verdict_html(score, thr, low=None):
     score = min(max(float(score), 0.0), 1.0)
     is_fake = score >= thr
     label = "Plutôt générée par IA" if is_fake else "Plutôt réelle"
     near = abs(score - thr) < 0.15
     note = "Score proche du seuil : décision peu fiable." if near else "Estimation d'un modèle, pas une preuve."
+    if low: note = "Fiabilité réduite pour cette image : ne pas se fier à ce verdict."
     col = BAD if is_fake else GOOD
-    return (f'<div class="verdict" style="border-left:4px solid {col}"><div class="eyebrow">Estimation du modèle</div>'
+    badge = f' <span style="color:{WARN}">· fiabilité réduite</span>' if low else ""
+    return (f'<div class="verdict" style="border-left:4px solid {col}"><div class="eyebrow">Estimation du modèle{badge}</div>'
             f'<div class="verdict-label" style="color:{col}">{label}</div>'
             f'<div class="verdict-score">{pct(score, 1)}</div>'
             f'<div class="verdict-sub">probabilité estimée « générée par IA »</div>'
@@ -498,8 +514,9 @@ def verdict_html(score, thr):
 def page_home():
     head("Un détecteur reconnaît-il un générateur qu'il n'a jamais vu ?",
          "Deux réseaux préentraînés, ResNet-18 et EfficientNet-B0, sont entraînés sur GenImage puis testés "
-         "sur GLIDE, absent de l'entraînement, et sur des images dégradées (JPEG, taille, flou, bruit).")
-    st.markdown('<div class="chip-row"><span class="chip">PyTorch</span><span class="chip">GenImage</span><span class="chip">ResNet-18</span><span class="chip">EfficientNet-B0</span><span class="chip">Streamlit</span></div>', unsafe_allow_html=True)
+         "sur GLIDE, absent de l'entraînement, et sur des images dégradées (JPEG, taille, flou, bruit). "
+         "Un troisième modèle, entraîné sur Midjourney et DALL-E, est évalué avec le même protocole.")
+    st.markdown('<div class="chip-row"><span class="chip">PyTorch</span><span class="chip">GenImage</span><span class="chip">ResNet-18</span><span class="chip">EfficientNet-B0</span><span class="chip">Midjourney / DALL-E</span><span class="chip">Streamlit</span></div>', unsafe_allow_html=True)
     
     section("Résultats mesurés")
     t = read_table("standard_vs_ood.csv")
@@ -511,15 +528,23 @@ def page_home():
             std, ood = g[g.experiment == "standard"], g[g.experiment == "ood"]
             col = SERIES.get(name)
             model_class = "efficientnet" if "EfficientNet" in name else "resnet"
-            if len(std): cards += metric_card(f"{name} · sources connues", pct(std.accuracy.iloc[0]), f"accuracy, n = {thousands(std.n.iloc[0])}", col, model_class)
+            if model in CROSS: model_class = "midjourney"
+            std_lab = "GenImage, sources non vues" if model in CROSS else "sources connues"
+            if len(std): cards += metric_card(f"{name} · {std_lab}", pct(std.accuracy.iloc[0]), f"accuracy, n = {thousands(std.n.iloc[0])}", col, model_class)
             if len(ood):
                 d = f"{(ood.accuracy.iloc[0] - std.accuracy.iloc[0]) * 100:+.2f} pts vs standard".replace(".", ",") if len(std) else "accuracy"
                 cards += metric_card(f"{name} · GLIDE inconnu", pct(ood.accuracy.iloc[0]), f"{d}, n = {thousands(ood.n.iloc[0])}", col, model_class)
-        st.markdown(f'<div class="metric-grid">{cards}</div>', unsafe_allow_html=True)
+        n_mod = t["model"].nunique()
+        st.markdown(f'<div class="metric-grid by-model" style="grid-template-columns:repeat({n_mod}, minmax(0, 1fr))">{cards}</div>', unsafe_allow_html=True)
 
     section("Du test propre à l'image dégradée")
     if not degradation_figure():
         empty("La figure apparaîtra après les évaluations.")
+
+    section("Évaluation additionnelle")
+    notice("<strong>Midjourney / DALL-E (exploratoire).</strong> Les modèles de base échouent sur des images récentes. Un EfficientNet-B0 supplémentaire "
+           "a été entraîné sur Midjourney, DALL-E et Stable Diffusion. Ses chiffres sont <b>optimistes</b> (le test a servi à choisir le "
+           "checkpoint et le seuil) et ne remplacent pas le protocole principal : voir l'onglet « Midjourney / DALL-E » des résultats.", kind="warn")
 
     section("Le projet")
     st.markdown('''
@@ -530,7 +555,7 @@ def page_home():
         </div>
         <div class="project-item" data-num="02">
             <div class="project-title">La méthode</div>
-            <div class="project-desc">Entraînement sur Stable Diffusion v1.4 et BigGAN. Seuil choisi sur la validation, modèle gelé, puis test sur <b>GLIDE</b>, exécuté une seule fois.</div>
+            <div class="project-desc">Entraînement sur Stable Diffusion v1.4 et BigGAN. Seuil choisi sur la validation, modèle gelé, puis test sur <b>GLIDE</b> avec le modèle et le seuil gelés (rejoué à l'identique : résultats reproduits).</div>
         </div>
         <div class="project-item" data-num="03">
             <div class="project-title">À retenir</div>
@@ -575,7 +600,7 @@ def page_detect():
         empty("Déposez une image JPEG ou PNG ci-dessus. L'image et le score s'afficheront côte à côte.")
         return
     try:
-        img, warns = validate_upload(file)
+        img, warns, low = validate_upload(file)
     except ValueError as e:
         notice(f"<strong>Fichier refusé.</strong> {esc(e)}", kind="err")
         return
@@ -600,7 +625,7 @@ def page_detect():
                 notice(f"<strong>Erreur pendant l'inférence.</strong> {esc(type(e).__name__)}: {esc(e)}")
                 return
         thr = getattr(predictor, "threshold", 0.5)
-        st.markdown(verdict_html(score, thr), unsafe_allow_html=True)
+        st.markdown(verdict_html(score, thr, low), unsafe_allow_html=True)
         st.caption(f"Modèle : {NICE.get(predictor.model_name, predictor.model_name)} · appareil : {getattr(predictor, 'device', '?')} · inférence : {elapsed_ms:.0f} ms. Le modèle ne peut pas identifier le générateur exact.")
         for w in warns: notice(esc(w), kind="warn")
     with st.expander("Comment lire ce score ?"):
@@ -627,24 +652,49 @@ def page_method():
         else: empty("Manifeste introuvable.")
     with c2:
         section("Règles")
-        st.markdown('<div class="panel"><ul><li>GLIDE est <b>absent</b> de l\'entraînement et de la validation.</li><li>Le seuil est choisi sur la validation uniquement.</li><li>Modèle et seuil sont gelés avant le test OOD, exécuté une seule fois.</li><li>Les transformations de robustesse s\'appliquent de la même façon aux deux classes.</li><li>Métriques : accuracy, precision, recall, F1, ROC-AUC, matrice de confusion.</li></ul></div>', unsafe_allow_html=True)
+        st.markdown('<div class="panel"><ul><li>GLIDE est <b>absent</b> de l\'entraînement et de la validation.</li><li>Le seuil est choisi sur la validation uniquement.</li><li>Modèle et seuil sont gelés (empreinte SHA-256) avant le test OOD, jamais réglés sur GLIDE. Le test a été rejoué avec les mêmes modèles et seuils : résultats identiques.</li><li>Les transformations de robustesse s\'appliquent de la même façon aux deux classes.</li><li>Métriques : accuracy, precision, recall, F1, ROC-AUC, matrice de confusion.</li></ul></div>', unsafe_allow_html=True)
+
+    section("Évaluation additionnelle : Midjourney / DALL-E")
+    st.markdown('<div class="panel"><ul>'
+                '<li>Données : jeu Hugging Face (Parquet) Midjourney / DALL-E / Stable Diffusion ; étiquettes converties en réelle = 0, IA = 1.</li>'
+                '<li>Entraînement : EfficientNet-B0, 10 époques, avec compression JPEG aléatoire (qualité 50 à 90) parmi les augmentations.</li>'
+                '<li><b>Le jeu de test sert à choisir le meilleur checkpoint et à calibrer le seuil</b> : les scores sur ce test sont exploratoires et optimistes.</li>'
+                '<li>Ce n\'est pas un test de généralisation : entraînement et test viennent du même jeu de données. GLIDE n\'est pas utilisé.</li>'
+                '</ul></div>', unsafe_allow_html=True)
 
 # --------------------------------------------------------------------------- Résultats
+def tab_midjourney():
+    t = read_table("midjourney_dalle_metrics.csv")
+    notice("<strong>Résultats exploratoires et optimistes.</strong> Le test Midjourney / DALL-E a servi à choisir le checkpoint et le seuil. "
+           "Ils ne mesurent pas la généralisation à un générateur inconnu.", kind="warn")
+    if t is None:
+        empty("Tableau absent : lancer « python scripts/eval_midjourney.py » pour le générer (results/tables/midjourney_dalle_metrics.csv).")
+        return
+    show = t[[c for c in ("seuil", "n", "accuracy", "acc_ci95_low", "acc_ci95_high", "precision", "recall", "f1", "roc_auc") if c in t.columns]]
+    table_html(show.rename(columns={"accuracy": "Accuracy", "acc_ci95_low": "IC95 bas", "acc_ci95_high": "IC95 haut", "precision": "Precision",
+                                    "recall": "Recall", "f1": "F1", "roc_auc": "ROC-AUC"}), {"n": thousands}, bars=("Accuracy",))
+    figcap("Tableau 2", "EfficientNet-B0 entraîné sur Midjourney / DALL-E / SD, évalué sur le test du même jeu, à deux seuils : 0,5 et seuil recalibré.")
+
 def tab_standard_ood():
     t = read_table("standard_vs_ood.csv")
     if t is None:
         empty("Aucun résultat mesuré pour l'instant.")
         return
-    t = t.assign(Modèle=t["model"].map(lambda x: NICE.get(x, x)), Expérience=t["experiment"].map({"standard": "Standard", "ood": "OOD (GLIDE)"}))
+    t = t.assign(Modèle=t["model"].map(lambda x: NICE.get(x, x)), Expérience=t["experiment"].map({"standard": "Standard (GenImage)", "ood": "OOD (GLIDE)"}))
+    if set(t["model"]) & CROSS:
+        notice("<strong>Modèle Midjourney / DALL-E.</strong> Il n'a pas été entraîné sur GenImage : pour lui, le test standard et GLIDE sont "
+               "tous deux des données <b>non vues</b>. Son seuil vient de son propre test (0,6795), pas de la validation GenImage. Résultats exploratoires.", kind="warn")
     section("Accuracy : sources connues contre générateur inconnu")
     legend(list(t["Modèle"].unique()))
+    _wide = bool(set(t["model"]) & CROSS)
+    _dom, _ticks = ([0.3, 1.04], [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]) if _wide else ([0.9, 1.01], [0.9, 0.92, 0.94, 0.96, 0.98, 1.0])
     chart = (alt.Chart(t).mark_point(filled=True, size=140, opacity=1).encode(
-                     y=alt.Y("Expérience:N", sort=["Standard", "OOD (GLIDE)"], title=None, axis=alt.Axis(grid=False)), yOffset="Modèle:N",
-                     x=alt.X("accuracy:Q", title="Accuracy", scale=alt.Scale(domain=[0.9, 1.01], nice=False), axis=alt.Axis(format=".0%", values=[0.9, 0.92, 0.94, 0.96, 0.98, 1.0])),
+                     y=alt.Y("Expérience:N", sort=["Standard (GenImage)", "OOD (GLIDE)"], title=None, axis=alt.Axis(grid=False)), yOffset="Modèle:N",
+                     x=alt.X("accuracy:Q", title="Accuracy", scale=alt.Scale(domain=_dom, nice=False), axis=alt.Axis(format=".0%", values=_ticks)),
                      color=alt.Color("Modèle:N", scale=model_scale(), legend=None),
-                     tooltip=["Modèle", "Expérience", alt.Tooltip("accuracy:Q", format=".2%"), alt.Tooltip("roc_auc:Q", format=".4f", title="ROC-AUC")]).properties(height=220, width="container"))
+                     tooltip=["Modèle", "Expérience", alt.Tooltip("accuracy:Q", format=".2%"), alt.Tooltip("roc_auc:Q", format=".4f", title="ROC-AUC")]).properties(height=220, width="container", padding={"right": 28, "left": 5, "top": 5, "bottom": 5}))
     st.altair_chart(style_chart(chart), width="stretch", theme=None)
-    figcap("Figure 2", "Accuracy par modèle. Axe horizontal tronqué à 90 % pour lire l'écart entre les points.")
+    figcap("Figure 2", "Accuracy par modèle. Axe horizontal tronqué à " + ("30" if _wide else "90") + " % pour lire l'écart entre les points.")
     section("Métriques détaillées")
     cols = ["Modèle", "Expérience", "n", "accuracy", "precision", "recall", "f1", "roc_auc"]
     table_html(t[cols].rename(columns={"accuracy": "Accuracy", "precision": "Precision", "recall": "Recall", "f1": "F1", "roc_auc": "ROC-AUC"}), {"n": thousands}, bars=("Accuracy",))
@@ -652,8 +702,11 @@ def tab_standard_ood():
     ci = read_table("confidence_intervals.csv")
     if ci is not None:
         with st.expander("Intervalles de confiance à 95 % (bootstrap)"):
+            absent = [NICE.get(m, m) for m in t["model"].unique() if m not in set(ci["model"])]
             ci = ci.assign(model=ci["model"].map(lambda x: NICE.get(x, x)))
             table_html(ci.rename(columns={"model": "modèle"}), {"n": thousands})
+            if absent:
+                figcap("Note", "Intervalles non calculés pour : " + ", ".join(absent) + ".")
 
 def tab_robustness():
     frames = {}
@@ -701,17 +754,20 @@ def tab_confusion():
 def tab_sources():
     shown = False
     for model, name in NICE.items():
-        t = read_table(f"by_source_{model}.csv")
-        if t is not None:
-            shown = True
-            section(name)
-            table_html(t)
+        for exp, lab in (("standard", "test standard"), ("ood", "test OOD (GLIDE)")):
+            t = read_table(f"by_source_{exp}_{model}.csv")
+            if t is None: t = read_table(f"{exp}_{model}_by_source.csv")
+            if t is not None:
+                shown = True
+                section(f"{name} · {lab}")
+                table_html(t)
     if not shown:
         empty("Aucune table par source disponible.")
 
 def page_results():
     head("Résultats mesurés", "Toutes les valeurs sont lues dans les fichiers de results/tables.")
-    t1, t2, t3, t4 = st.tabs(["Standard et OOD", "Robustesse", "Matrices de confusion", "Par source"])
+    t1, t2, t3, t4, t5 = st.tabs(["Standard et OOD", "Robustesse", "Matrices de confusion", "Par source", "Midjourney / DALL-E"])
+    with t5: tab_midjourney()
     with t1: tab_standard_ood()
     with t2: tab_robustness()
     with t3: tab_confusion()
@@ -720,7 +776,7 @@ def page_results():
 def page_limits():
     head("Limites", "Ce que ce détecteur ne sait pas faire.")
     st.markdown('<div class="panel-grid two">' + panel("Ce que le modèle ne fait pas", "<ul><li>Une probabilité élevée <b>n'est pas une preuve</b> d'origine.</li><li>Il ne peut pas identifier le générateur exact.</li><li>Il ne détecte pas tous les générateurs, existants ou futurs.</li><li>Il ne remplace pas la provenance ou la signature cryptographique.</li></ul>") + panel("Fragilités mesurées", "<ul><li>La compression JPEG, la réduction de taille, le flou et même un bruit léger peuvent <b>fortement dégrader</b> la détection.</li><li>Un modèle meilleur sur images propres n'est pas forcément le plus robuste.</li><li>Les images en ligne sont presque toujours recompressées.</li></ul>") + '</div>', unsafe_allow_html=True)
-    st.markdown('<div class="panel-grid" style="grid-template-columns:1fr">' + panel("Limites de l'étude", "<ul><li>Un seul générateur inconnu testé (GLIDE), de la famille diffusion.</li><li>Les images réelles du test viennent de la même source que l'entraînement.</li><li>Le modèle a pu apprendre des artefacts du dataset (format, compression, résolution) plutôt qu'une signature générale de génération : hypothèse non démontrée.</li></ul>") + '</div>', unsafe_allow_html=True)
+    st.markdown('<div class="panel-grid" style="grid-template-columns:1fr">' + panel("Limites de l'étude", "<ul><li>Un seul générateur inconnu testé dans le protocole (GLIDE), de la famille diffusion : on ne peut pas conclure sur les générateurs récents.</li><li>Test terrain exploratoire (petit échantillon d'images en ligne) : les modèles de base détectent peu d'images récentes.</li><li>Le modèle Midjourney / DALL-E a été choisi et calibré sur son propre test : ses scores sont optimistes.</li><li>Les images réelles du test viennent de la même source que l'entraînement.</li><li>Le modèle a pu apprendre des artefacts du dataset (format, compression, résolution) plutôt qu'une signature générale de génération : hypothèse non démontrée.</li></ul>") + '</div>', unsafe_allow_html=True)
 
 # --------------------------------------------------------------------------- ROUTEUR
 if "current_page" not in st.session_state:
