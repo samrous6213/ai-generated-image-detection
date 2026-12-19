@@ -670,6 +670,7 @@ def tab_midjourney():
     if t is None:
         empty("Tableau absent : lancer « python scripts/eval_midjourney.py » pour le générer (results/tables/midjourney_dalle_metrics.csv).")
         return
+    t = t.rename(columns={"threshold": "seuil"})
     show = t[[c for c in ("seuil", "n", "accuracy", "acc_ci95_low", "acc_ci95_high", "precision", "recall", "f1", "roc_auc") if c in t.columns]]
     table_html(show.rename(columns={"accuracy": "Accuracy", "acc_ci95_low": "IC95 bas", "acc_ci95_high": "IC95 haut", "precision": "Precision",
                                     "recall": "Recall", "f1": "F1", "roc_auc": "ROC-AUC"}), {"n": thousands}, bars=("Accuracy",))
