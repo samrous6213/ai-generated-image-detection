@@ -1,14 +1,14 @@
 #Données (jamais versionnées)
 data/raw/
 !data/README.md
-data.zip
-models.zip
+
 
 #Modèles (checkpoints volumineux)
 models/*.pth
 models/*.pt
 models/*.ckpt
 !models/.gitkeep
+data.zip
 models.zip
 
 #Résultats volumineux
